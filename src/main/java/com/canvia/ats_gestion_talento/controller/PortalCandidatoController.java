@@ -2,7 +2,6 @@ package com.canvia.ats_gestion_talento.controller;
 
 import com.canvia.ats_gestion_talento.dto.PostulacionRequestDto;
 import com.canvia.ats_gestion_talento.entity.CurriculumVitae;
-import com.canvia.ats_gestion_talento.service.NotificacionService;
 import com.canvia.ats_gestion_talento.service.EntrevistaService;
 import com.canvia.ats_gestion_talento.service.UsuarioService;
 import com.canvia.ats_gestion_talento.service.PostulacionService;
@@ -32,7 +31,6 @@ import org.springframework.web.multipart.MultipartFile;
 public class PortalCandidatoController {
     private final VacanteService vacanteService;
     private final PostulacionService postulacionService;
-    private final NotificacionService notificacionService;
     private final EntrevistaService entrevistaService;
     private final UsuarioService usuarioService;
 
