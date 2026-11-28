@@ -10,6 +10,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.context.SecurityContextHolder;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -49,6 +51,20 @@ public class SecurityConfig {
                     .successHandler((request, response, authentication) -> {
                         boolean reclutador = authentication.getAuthorities().stream()
                                 .anyMatch(a -> a.getAuthority().equals("ROLE_RECLUTADOR"));
+                        String rolAutenticado = reclutador ? "RECLUTADOR" : "CANDIDATO";
+                        String rolSeleccionado = request.getParameter("rol");
+
+                        // El perfil elegido en el formulario debe coincidir con el rol real de la cuenta.
+                        if (rolSeleccionado == null || !rolAutenticado.equalsIgnoreCase(rolSeleccionado.trim())) {
+                            SecurityContextHolder.clearContext();
+                            HttpSession session = request.getSession(false);
+                            if (session != null) {
+                                session.invalidate();
+                            }
+                            response.sendRedirect(request.getContextPath() + "/login?rolMismatch");
+                            return;
+                        }
+
                         String destino = reclutador ? "/reclutador/dashboard" : "/candidato/vacantes";
                         response.sendRedirect(request.getContextPath() + destino);
                     })
