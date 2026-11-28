@@ -32,6 +32,23 @@ public class NotificacionService {
         notificacionDAO.save(notificacion);
     }
 
+    @Transactional
+    public void registrarNotificacionSistema(Usuario usuario, Postulacion postulacion,
+                                             String tipo, String asunto, String mensaje) {
+        if (usuario == null) {
+            return;
+        }
+        Notificacion notificacion = new Notificacion();
+        notificacion.setUsuario(usuario);
+        notificacion.setPostulacion(postulacion);
+        notificacion.setTipo(tipo);
+        notificacion.setAsunto(asunto);
+        notificacion.setMensaje(mensaje);
+        notificacion.setCanal("SISTEMA");
+        notificacion.setEstadoEnvio("REGISTRADA");
+        notificacionDAO.save(notificacion);
+    }
+
     @Transactional(readOnly = true)
     public List<Notificacion> listarPorCorreo(String correo) {
         Usuario usuario = usuarioDAO.findByCorreo(correo)
