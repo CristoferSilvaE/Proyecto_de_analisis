@@ -46,7 +46,7 @@ public class NotificacionService {
         notificacion.setMensaje(mensaje);
         // Los avisos internos se muestran en el portal; se usan los valores de canal/estado
         // compatibles con el catálogo de notificaciones de la aplicación.
-        notificacion.setCanal("PORTAL");
+        notificacion.setCanal("SISTEMA");
         notificacion.setEstadoEnvio("ENVIADA");
         notificacionDAO.save(notificacion);
     }
