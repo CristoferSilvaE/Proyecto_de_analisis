@@ -4,6 +4,7 @@ import com.canvia.ats_gestion_talento.dto.PostulacionRequestDto;
 import com.canvia.ats_gestion_talento.entity.CurriculumVitae;
 import com.canvia.ats_gestion_talento.service.NotificacionService;
 import com.canvia.ats_gestion_talento.service.EntrevistaService;
+import com.canvia.ats_gestion_talento.service.UsuarioService;
 import com.canvia.ats_gestion_talento.service.PostulacionService;
 import com.canvia.ats_gestion_talento.service.VacanteService;
 import jakarta.validation.Valid;
@@ -33,6 +34,7 @@ public class PortalCandidatoController {
     private final PostulacionService postulacionService;
     private final NotificacionService notificacionService;
     private final EntrevistaService entrevistaService;
+    private final UsuarioService usuarioService;
 
     @GetMapping("/vacantes")
     public String listarVacantesPublicas(@RequestParam(required = false) String q,
@@ -51,7 +53,8 @@ public class PortalCandidatoController {
     @GetMapping("/mis-postulaciones")
     public String verMisPostulaciones(Model model, Principal principal) {
         model.addAttribute("postulaciones", postulacionService.listarPorCandidato(principal.getName()));
-        model.addAttribute("entrevistas", java.util.List.of());
+        model.addAttribute("entrevistas", usuarioService.buscarPorCorreo(principal.getName())
+            .map(u -> entrevistaService.listarPorCandidato(u.getIdUsuario())).orElseGet(java.util.List::of));
         return "candidato/mis-postulaciones";
     }
 

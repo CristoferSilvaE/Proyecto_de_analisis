@@ -80,7 +80,7 @@ public class EntrevistaController {
     @PostMapping("/{id}/realizada")
     public String marcarRealizada(@PathVariable Integer id,
                                   @RequestParam(required = false) String observaciones,
-                                  RedirectAttributes redirect) {
+                                  RedirectAttributes redirect, Principal principal) {
         return ejecutar(redirect, "Entrevista marcada como realizada.",
                 () -> entrevistaService.marcarRealizada(id, observaciones, principal.getName()));
     }
