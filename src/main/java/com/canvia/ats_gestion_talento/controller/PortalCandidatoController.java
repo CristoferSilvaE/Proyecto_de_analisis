@@ -1,62 +1,75 @@
 package com.canvia.ats_gestion_talento.controller;
 
 import com.canvia.ats_gestion_talento.dto.PostulacionRequestDto;
+import com.canvia.ats_gestion_talento.entity.CurriculumVitae;
+import com.canvia.ats_gestion_talento.service.NotificacionService;
 import com.canvia.ats_gestion_talento.service.PostulacionService;
 import com.canvia.ats_gestion_talento.service.VacanteService;
 import jakarta.validation.Valid;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
 
 @Slf4j
 @Controller
 @RequestMapping("/candidato")
 @RequiredArgsConstructor
 public class PortalCandidatoController {
-
     private final VacanteService vacanteService;
     private final PostulacionService postulacionService;
-
-    @GetMapping("/mis-postulaciones")
-    public String verMisPostulaciones(Model model, Principal principal) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
-        model.addAttribute("postulaciones", postulacionService.listarPorCandidato(principal.getName()));
-        return "candidato/mis-postulaciones";
-    }
+    private final NotificacionService notificacionService;
 
     @GetMapping("/vacantes")
-    public String listarVacantesPublicas(Model model) {
-        model.addAttribute("vacantes", vacanteService.listarPublicadas());
+    public String listarVacantesPublicas(@RequestParam(required = false) String q,
+                                         @RequestParam(required = false) String area,
+                                         @RequestParam(required = false) String modalidad,
+                                         Principal principal, Model model) {
+        model.addAttribute("vacantes", vacanteService.buscarPublicadas(q, area, modalidad));
         model.addAttribute("postulacionDto", new PostulacionRequestDto());
+        model.addAttribute("q", q);
+        model.addAttribute("areaFiltro", area);
+        model.addAttribute("modalidadFiltro", modalidad);
+        model.addAttribute("vacantesPostuladas", postulacionService.idsVacantesPostuladas(principal.getName()));
         return "candidato/vacantes";
     }
 
+    @GetMapping("/mis-postulaciones")
+    public String verMisPostulaciones(Model model, Principal principal) {
+        model.addAttribute("postulaciones", postulacionService.listarPorCandidato(principal.getName()));
+        model.addAttribute("entrevistas", java.util.List.of());
+        return "candidato/mis-postulaciones";
+    }
+
+    @GetMapping("/notificaciones")
+    public String verNotificaciones(Model model, Principal principal) {
+        model.addAttribute("notificaciones", notificacionService.listarPorCorreo(principal.getName()));
+        return "candidato/notificaciones";
+    }
+
     @PostMapping("/postular")
-    public String procesarPostulacion(
-            @Valid @ModelAttribute("postulacionDto") PostulacionRequestDto dto,
-            BindingResult result,
-            Principal principal) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
-        if (result.hasErrors()) {
-            return "redirect:/candidato/vacantes?error=datosInvalidos";
-        }
+    public String procesarPostulacion(@Valid @ModelAttribute("postulacionDto") PostulacionRequestDto dto,
+                                      BindingResult result, Principal principal) {
+        if (result.hasErrors()) return "redirect:/candidato/vacantes?error=datosInvalidos";
         try {
             postulacionService.registrarPostulacion(dto, principal.getName());
-            return "redirect:/candidato/vacantes?exito=postulacionRegistrada";
+            return "redirect:/candidato/mis-postulaciones?exito=postulacionRegistrada";
         } catch (IOException e) {
-            log.error("Error al guardar el CV del candidato autenticado", e);
+            log.error("Error al guardar CV", e);
             return "redirect:/candidato/vacantes?error=errorArchivo";
         } catch (IllegalArgumentException e) {
-            log.warn("Postulación rechazada para {}: {}", principal.getName(), e.getMessage());
             String codigo = switch (e.getMessage()) {
                 case "formatoInvalido" -> "formatoInvalido";
                 case "postulacionDuplicada" -> "postulacionDuplicada";
@@ -65,5 +78,27 @@ public class PortalCandidatoController {
             };
             return "redirect:/candidato/vacantes?error=" + codigo;
         }
+    }
+
+    @PostMapping("/talent-pool")
+    public String registrarTalentPool(@RequestParam("archivoCv") MultipartFile archivo,
+                                      Principal principal, RedirectAttributes redirect) {
+        try {
+            postulacionService.registrarCvEnTalentPool(archivo, principal.getName());
+            redirect.addFlashAttribute("exito", "Tu CV se agregó a la base de talento.");
+        } catch (IOException | IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", "No se pudo registrar el CV. Verifica que sea PDF y no supere 5 MB.");
+        }
+        return "redirect:/candidato/vacantes";
+    }
+
+    @GetMapping("/cv/{id}")
+    public ResponseEntity<InputStreamResource> descargarCv(@PathVariable Integer id, Principal principal) throws IOException {
+        CurriculumVitae cv = postulacionService.obtenerCvParaCandidato(id, principal.getName());
+        Path archivo = Path.of(cv.getArchivoUrl()).toAbsolutePath().normalize();
+        if (!Files.isRegularFile(archivo)) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + cv.getNombreArchivo().replace("\"", "") + "\"")
+            .body(new InputStreamResource(Files.newInputStream(archivo)));
     }
 }
