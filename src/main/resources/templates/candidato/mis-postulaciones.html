@@ -27,6 +27,11 @@
         /* Stepper (Línea de tiempo) */
         .stepper-wrapper { display: flex; justify-content: space-between; position: relative; margin-top: 2rem; padding: 0 1rem; }
         .stepper-wrapper::before { content: ''; position: absolute; top: 15px; left: 5%; right: 5%; height: 2px; background-color: #e2e8f0; z-index: 1; }
+        .stepper-wrapper::after { content:''; position:absolute; top:15px; left:5%; width:0; height:2px; background:#2563eb; z-index:1; transition:width .35s ease; }
+        .stepper-wrapper.progress-ats::after { width:32.5%; }
+        .stepper-wrapper.progress-interview::after { width:57.5%; }
+        .stepper-wrapper.progress-final::after { width:90%; }
+        .stepper-wrapper.progress-rejected::after { width:32.5%; background:#dc3545; }
         .stepper-item { position: relative; display: flex; flex-direction: column; align-items: center; z-index: 2; width: 25%; }
         
         .step-counter { width: 32px; height: 32px; border-radius: 50%; background-color: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-bottom: 0.5rem; font-size: 0.9rem; transition: all 0.3s; }
@@ -199,44 +204,50 @@
 
         <div class="collapse mb-3" th:id="'detallePostulacion' + ${postulacion.idPostulacion}"><div class="card card-body small"><strong>Estado actual:</strong> <span th:text="${postulacion.estado.nombre}"></span><p class="mb-0 mt-2">El seguimiento se actualiza cuando el equipo de selección registra avances en tu postulación.</p></div></div>
         <!-- Stepper Dinámico (Línea de tiempo) -->
-        <div class="stepper-wrapper bg-light rounded-4 p-4 mt-4">
-            
-            <!-- Paso 1: Recibida (Siempre completado si existe la postulación) -->
+        <div class="stepper-wrapper bg-light rounded-4 p-4 mt-4"
+             th:classappend="${postulacion.estado.nombre == 'PRESELECCIONADO' ? 'progress-ats' : (postulacion.estado.nombre == 'EN_ENTREVISTA' ? 'progress-interview' : ((postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO') ? 'progress-final' : (postulacion.estado.nombre == 'DESCARTADO' ? 'progress-rejected' : '')))}">
+
+            <!-- Paso 1: la recepción del CV siempre queda completada -->
             <div class="stepper-item completed">
                 <div class="step-counter"><i class="bi bi-check-lg"></i></div>
                 <div class="step-name">1. Recibida</div>
                 <div class="step-desc">CV recibido</div>
             </div>
-            
-            <!-- Paso 2: ATS -->
-            <div class="stepper-item" 
-                 th:classappend="${postulacion.estado.nombre == 'PRESELECCIONADO'} ? 'completed' : (${postulacion.estado.nombre == 'DESCARTADO'} ? 'rejected' : '')">
-                
+
+            <!-- Paso 2: evaluación ATS -->
+            <div class="stepper-item"
+                 th:classappend="${postulacion.estado.nombre == 'DESCARTADO' ? 'rejected' : (postulacion.estado.nombre == 'RECIBIDA' ? '' : 'completed')}">
                 <div class="step-counter">
-                    <i th:if="${postulacion.estado.nombre == 'PRESELECCIONADO'}" class="bi bi-check-lg"></i>
                     <i th:if="${postulacion.estado.nombre == 'DESCARTADO'}" class="bi bi-x-lg"></i>
+                    <i th:if="${postulacion.estado.nombre != 'RECIBIDA' and postulacion.estado.nombre != 'DESCARTADO'}" class="bi bi-check-lg"></i>
                     <span th:if="${postulacion.estado.nombre == 'RECIBIDA'}">2</span>
                 </div>
                 <div class="step-name">2. Preselección ATS</div>
-                
-                <!-- Descripciones dinámicas según resultado del ATS -->
-                <div class="step-desc" th:if="${postulacion.estado.nombre == 'PRESELECCIONADO'}">
-                    <span class="badge bg-primary rounded-pill">Preseleccionado por ATS</span>
-                </div>
                 <div class="step-desc" th:if="${postulacion.estado.nombre == 'RECIBIDA'}">Pendiente escaneo</div>
                 <div class="step-desc text-danger" th:if="${postulacion.estado.nombre == 'DESCARTADO'}">No supera filtros</div>
+                <div class="step-desc" th:if="${postulacion.estado.nombre != 'RECIBIDA' and postulacion.estado.nombre != 'DESCARTADO'}">
+                    <span class="badge bg-primary rounded-pill">Etapa ATS superada</span>
+                </div>
             </div>
-            
-            <!-- Paso 3: Entrevista (Bloqueado a menos que avance a más estados) -->
-            <div class="stepper-item">
-                <div class="step-counter" th:text="${postulacion.estado.nombre == 'EN_ENTREVISTA' or postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO' ? '✓' : '3'}">3</div>
+
+            <!-- Paso 3: entrevista -->
+            <div class="stepper-item"
+                 th:classappend="${postulacion.estado.nombre == 'EN_ENTREVISTA' or postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO' ? 'completed' : ''}">
+                <div class="step-counter">
+                    <i th:if="${postulacion.estado.nombre == 'EN_ENTREVISTA' or postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO'}" class="bi bi-check-lg"></i>
+                    <span th:unless="${postulacion.estado.nombre == 'EN_ENTREVISTA' or postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO'}">3</span>
+                </div>
                 <div class="step-name">3. Entrevista</div>
-                <div class="step-desc" th:text="${postulacion.estado.nombre == 'EN_ENTREVISTA' ? 'Entrevista en proceso' : 'Pendiente'}">Pendiente</div>
+                <div class="step-desc" th:text="${postulacion.estado.nombre == 'EN_ENTREVISTA' ? 'Entrevista en proceso' : ((postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO') ? 'Etapa completada' : 'Pendiente')}">Pendiente</div>
             </div>
-            
-            <!-- Paso 4: Veredicto -->
-            <div class="stepper-item">
-                <div class="step-counter" th:text="${postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO' ? '✓' : '4'}">4</div>
+
+            <!-- Paso 4: veredicto final -->
+            <div class="stepper-item"
+                 th:classappend="${postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO' ? 'completed' : ''}">
+                <div class="step-counter">
+                    <i th:if="${postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO'}" class="bi bi-check-lg"></i>
+                    <span th:unless="${postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO'}">4</span>
+                </div>
                 <div class="step-name">4. Veredicto Final</div>
                 <div class="step-desc" th:text="${postulacion.estado.nombre == 'SELECCIONADO' ? 'Seleccionado' : (postulacion.estado.nombre == 'NO_SELECCIONADO' ? 'No seleccionado' : 'Pendiente')}">Pendiente</div>
             </div>
