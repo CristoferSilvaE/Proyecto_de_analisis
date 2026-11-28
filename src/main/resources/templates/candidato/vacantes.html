@@ -174,19 +174,11 @@
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
                     <li class="nav-item"><a class="nav-link active" th:href="@{/candidato/vacantes}">Vacantes Disponibles</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/candidato/mis-postulaciones}">Mis Postulaciones</a></li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/candidato/notificaciones}">Notificaciones</a></li>
+                    
                 </ul>
-                <div class="d-flex align-items-center">
-                    <i class="bi bi-bell fs-5 text-muted me-4 cursor-pointer"></i>
-                    <div class="d-flex align-items-center">
-                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
-                            style="width:35px; height:35px;">C</div>
-                        <div class="lh-1">
-                            <div class="fw-bold text-dark fs-6" th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Candidato</div>
-                            <small class="text-muted" style="font-size: 0.75rem;">Usuario Registrado</small>
-                        </div>
-                    </div>
-                    <form th:action="@{/logout}" method="post" class="ms-3"><button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right me-1"></i>Salir</button></form>
+                <div class="d-flex align-items-center gap-3">
+                    <div th:replace="~{fragments/notificaciones :: campanita}"></div>
+                    <div th:replace="~{fragments/cuenta-candidato :: menu}"></div>
                 </div>
             </div>
         </div>
