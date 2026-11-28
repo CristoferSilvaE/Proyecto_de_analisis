@@ -268,15 +268,13 @@
                         <i class="bi bi-briefcase stat-icon"></i>
                         <div class="text-muted small fw-bold">Vacantes Activas</div>
                         <div class="stat-value" th:text="${totalVacantes}">12</div>
-                        <div class="text-success small fw-bold"><i class="bi bi-arrow-up-right"></i> +2 esta semana
-                        </div>
+                        <div class="text-muted small">Vacantes disponibles para postular</div>
                     </div>
                     <div class="stat-card">
                         <i class="bi bi-people stat-icon" style="color: #0ea5e9;"></i>
                         <div class="text-muted small fw-bold">Total Postulaciones</div>
                         <div class="stat-value" th:text="${totalPostulaciones}">348</div>
-                        <div class="text-success small fw-bold"><i class="bi bi-arrow-up-right"></i> +18% vs mes ant.
-                        </div>
+                        <div class="text-muted small">Registros en la base de datos</div>
                     </div>
                     <div class="stat-card">
                         <i class="bi bi-upc-scan stat-icon" style="color: #6366f1;"></i>
@@ -361,20 +359,21 @@
                             <p class="text-muted" style="font-size: 0.8rem;">Perfiles con correspondencia excepcional
                                 detectados en las últimas 3 horas.</p>
 
-                            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                            <div th:each="match : ${topMatches}" class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
                                 <div class="d-flex align-items-center">
-                                    <div class="avatar ms-0 me-3" style="background:#2563eb; width:35px; height:35px;">
-                                        EA</div>
+                                    <div class="avatar ms-0 me-3" style="background:#2563eb; width:35px; height:35px;"
+                                         th:text="${#strings.substring(match.postulacion.candidato.nombres,0,1) + #strings.substring(match.postulacion.candidato.apellidos,0,1)}">CV</div>
                                     <div>
-                                        <div class="fw-bold small">Eduardo Albarracín</div>
-                                        <div class="text-muted" style="font-size: 0.75rem;">Senior Java Backend</div>
+                                        <div class="fw-bold small" th:text="${match.postulacion.candidato.nombres + ' ' + match.postulacion.candidato.apellidos}">Candidato</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;" th:text="${match.postulacion.vacante.titulo}">Vacante</div>
                                     </div>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-primary fs-5 lh-1">96%</div>
-                                    <div class="text-muted" style="font-size: 0.7rem;">Match IA</div>
+                                    <div class="fw-bold text-primary fs-5 lh-1"><span th:text="${match.puntajeTotal}">0</span>%</div>
+                                    <div class="text-muted" style="font-size: 0.7rem;">Match ATS</div>
                                 </div>
                             </div>
+                            <div th:if="${#lists.isEmpty(topMatches)}" class="text-muted small py-3">Aún no hay evaluaciones registradas.</div>
                             <a th:href="@{/reclutador/escaner}" class="text-primary text-decoration-none small fw-bold">Ver evaluaciones <i class="bi bi-arrow-right ms-1"></i></a>
                         </div>
 
