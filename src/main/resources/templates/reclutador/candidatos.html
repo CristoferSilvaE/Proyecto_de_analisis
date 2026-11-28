@@ -200,19 +200,10 @@
                     Scoring</a>
                 <a th:href="@{/reclutador/entrevistas}" class="menu-item"><i class="bi bi-camera-video"></i> Entrevistas
                     Técnicas</a>
-                <a th:href="@{/cuenta/seguridad}" class="menu-item"><i class="bi bi-sliders"></i> Seguridad</a>
+                
             </div>
 
-            <div class="sidebar-footer">
-                <div class="user-info-group">
-                    <div class="avatar ms-0 me-2" style="background:#4f46e5;">MR</div>
-                    <div>
-                        <div class="fw-bold lh-1 text-white" style="font-size: 0.95rem;">[[${usuarioActual != null ? usuarioActual.nombres + ' ' + usuarioActual.apellidos : 'Reclutador'}]]</div>
-                        <div class="text-light opacity-75" style="font-size:0.75rem;">Reclutador TI</div>
-                    </div>
-                </div>
-                <form th:action="@{/logout}" method="post" class="m-0"><button type="submit" class="btn btn-link text-primary p-0" title="Cerrar sesión"><i class="bi bi-box-arrow-right fs-5"></i></button></form>
-            </div>
+            <div th:replace="~{fragments/cuenta-reclutador :: menu}"></div>
         </aside>
 
         <!-- MAIN CONTENT -->
