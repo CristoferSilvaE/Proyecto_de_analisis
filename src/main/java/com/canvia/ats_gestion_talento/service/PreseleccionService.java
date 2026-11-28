@@ -22,8 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PreseleccionService {
-
     private static final BigDecimal PUNTAJE_MINIMO = new BigDecimal("50.00");
 
     private final PostulacionDAO postulacionDAO;
@@ -34,31 +34,44 @@ public class PreseleccionService {
     private final PdfService pdfService;
     private final HistorialService historialService;
 
+    public long contarEvaluaciones() {
+        return evaluacionDAO.count();
+    }
+
+    public List<EvaluacionPreseleccion> listarTopMatches(int limite) {
+        return evaluacionDAO.findTopEvaluaciones(limite);
+    }
+
+    public java.util.Optional<EvaluacionPreseleccion> buscarPorPostulacion(Integer idPostulacion) {
+        return evaluacionDAO.findByPostulacionIdPostulacion(idPostulacion);
+    }
+
+    public List<DetalleEvaluacion> listarDetalles(Integer idEvaluacion) {
+        return detalleDAO.findByEvaluacionIdEvaluacion(idEvaluacion);
+    }
+
     @Transactional
     public EvaluacionPreseleccion evaluarCandidatoAutomatizado(Integer idPostulacion, String correoReclutador) {
         Postulacion postulacion = postulacionDAO.findById(idPostulacion)
-                .orElseThrow(() -> new IllegalArgumentException("postulacionNoEncontrada"));
-
+            .orElseThrow(() -> new IllegalArgumentException("postulacionNoEncontrada"));
         Usuario reclutador = usuarioDAO.findByCorreo(correoReclutador)
-                .filter(usuario -> "RECLUTADOR".equalsIgnoreCase(usuario.getRol()))
-                .filter(usuario -> "ACTIVO".equalsIgnoreCase(usuario.getEstado()))
-                .orElseThrow(() -> new IllegalArgumentException("reclutadorNoEncontrado"));
-
+            .filter(u -> "RECLUTADOR".equalsIgnoreCase(u.getRol()))
+            .filter(u -> "ACTIVO".equalsIgnoreCase(u.getEstado()))
+            .orElseThrow(() -> new IllegalArgumentException("reclutadorNoEncontrado"));
+        if (postulacion.getVacante().getReclutador() == null
+                || !postulacion.getVacante().getReclutador().getIdUsuario().equals(reclutador.getIdUsuario())) {
+            throw new IllegalArgumentException("vacanteNoPropia");
+        }
         if (!"RECIBIDA".equalsIgnoreCase(postulacion.getEstado().getNombre())
                 || evaluacionDAO.findByPostulacionIdPostulacion(idPostulacion).isPresent()) {
             throw new IllegalArgumentException("postulacionYaEvaluada");
         }
 
-        List<CriterioVacante> criterios = criterioDAO.findByVacanteIdVacante(
-                postulacion.getVacante().getIdVacante());
-        if (criterios.isEmpty()) {
-            throw new IllegalStateException("La vacante no tiene criterios ATS configurados.");
-        }
+        List<CriterioVacante> criterios = criterioDAO.findByVacanteIdVacante(postulacion.getVacante().getIdVacante());
+        if (criterios.isEmpty()) throw new IllegalStateException("La vacante no tiene criterios ATS configurados.");
 
         String textoCv = pdfService.extraerTextoDePdf(postulacion.getCurriculum().getArchivoUrl());
-        if (textoCv == null || textoCv.isBlank()) {
-            throw new IllegalArgumentException("cvNoLegible");
-        }
+        if (textoCv == null || textoCv.isBlank()) throw new IllegalArgumentException("cvNoLegible");
         String cvNormalizado = normalizarTexto(textoCv);
 
         EvaluacionPreseleccion evaluacion = new EvaluacionPreseleccion();
@@ -69,18 +82,12 @@ public class PreseleccionService {
 
         BigDecimal puntajeTotal = BigDecimal.ZERO;
         boolean cumpleTodosObligatorios = true;
-
         for (CriterioVacante criterio : criterios) {
             String criterioNormalizado = normalizarTexto(criterio.getNombre());
             boolean cumple = !criterioNormalizado.isBlank()
-                    && (" " + cvNormalizado + " ").contains(" " + criterioNormalizado + " ");
-
-            if (Boolean.TRUE.equals(criterio.getObligatorio()) && !cumple) {
-                cumpleTodosObligatorios = false;
-            }
-
-            BigDecimal puntaje = cumple && criterio.getPeso() != null
-                    ? criterio.getPeso() : BigDecimal.ZERO;
+                && (" " + cvNormalizado + " ").contains(" " + criterioNormalizado + " ");
+            if (Boolean.TRUE.equals(criterio.getObligatorio()) && !cumple) cumpleTodosObligatorios = false;
+            BigDecimal puntaje = cumple && criterio.getPeso() != null ? criterio.getPeso() : BigDecimal.ZERO;
             puntajeTotal = puntajeTotal.add(puntaje);
 
             DetalleEvaluacion detalle = new DetalleEvaluacion();
@@ -88,43 +95,27 @@ public class PreseleccionService {
             detalle.setCriterio(criterio);
             detalle.setCumple(cumple);
             detalle.setPuntaje(puntaje);
-            detalle.setObservacion(cumple
-                    ? "Criterio encontrado en el texto del CV."
-                    : "No se encontró el criterio en el texto del CV.");
+            detalle.setObservacion(cumple ? "Criterio encontrado en el texto del CV." : "No se encontró el criterio en el texto del CV.");
             detalleDAO.save(detalle);
         }
 
-        String veredicto = cumpleTodosObligatorios
-                && puntajeTotal.compareTo(PUNTAJE_MINIMO) >= 0
-                ? "PRESELECCIONADO"
-                : "DESCARTADO";
-
+        String veredicto = cumpleTodosObligatorios && puntajeTotal.compareTo(PUNTAJE_MINIMO) >= 0
+            ? "PRESELECCIONADO" : "DESCARTADO";
         evaluacion.setPuntajeTotal(puntajeTotal);
         evaluacion.setResultado(veredicto);
-        evaluacion.setObservaciones(
-                "Evaluación automatizada por coincidencia de criterios configurados en la vacante.");
+        evaluacion.setObservaciones("Evaluación automatizada por coincidencia de criterios configurados en la vacante.");
         evaluacion = evaluacionDAO.save(evaluacion);
-
-        historialService.cambiarEstado(
-                postulacion,
-                veredicto,
-                reclutador,
-                "Evaluación ATS completada. Puntaje: " + puntajeTotal + "/100.");
-
+        historialService.cambiarEstado(postulacion, veredicto, reclutador,
+            "Evaluación ATS completada. Puntaje: " + puntajeTotal + "/100.");
         log.info("Evaluación ATS {} para postulación {}. Resultado: {}, puntaje: {}",
-                evaluacion.getIdEvaluacion(), idPostulacion, veredicto, puntajeTotal);
+            evaluacion.getIdEvaluacion(), idPostulacion, veredicto, puntajeTotal);
         return evaluacion;
     }
 
     private String normalizarTexto(String texto) {
-        if (texto == null) {
-            return "";
-        }
-        String sinAcentos = Normalizer.normalize(texto, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "");
-        return sinAcentos.toLowerCase(Locale.ROOT)
-                .replaceAll("[^\\p{L}\\p{N}+#.]+", " ")
-                .trim()
-                .replaceAll("\\s+", " ");
+        if (texto == null) return "";
+        String sinAcentos = Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        return sinAcentos.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}+#.]+", " ")
+            .trim().replaceAll("\\s+", " ");
     }
 }

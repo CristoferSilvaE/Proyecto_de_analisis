@@ -18,9 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -30,8 +28,8 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PostulacionService {
-
     private static final long MAX_CV_SIZE = 5L * 1024 * 1024;
     private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 
@@ -41,118 +39,144 @@ public class PostulacionService {
     private final EstadoPostulacionDAO estadoDAO;
     private final CurriculumVitaeDAO curriculumDAO;
 
-    @Transactional(readOnly = true)
     public List<Postulacion> listarPorCandidato(String correoCandidato) {
         Usuario candidato = buscarCandidato(correoCandidato);
         return postulacionDAO.findByCandidatoIdUsuario(candidato.getIdUsuario());
     }
 
-    @Transactional(readOnly = true)
-    public List<Postulacion> listarPendientesAts() {
-        return postulacionDAO.findByEstadoNombreIn(List.of("RECIBIDA", "PRESELECCIONADO"));
+    public List<Postulacion> listarPorVacante(Integer idVacante) {
+        return postulacionDAO.findByVacanteIdVacante(idVacante);
     }
 
-    @Transactional(readOnly = true)
+    public List<Postulacion> listarTodas() {
+        return postulacionDAO.findAllConDetalle();
+    }
+
+    public List<Postulacion> listarPendientesAts() {
+        return postulacionDAO.findByEstadoNombreIn(List.of("RECIBIDA"));
+    }
+
+    public Set<Integer> idsVacantesPostuladas(String correoCandidato) {
+        return listarPorCandidato(correoCandidato).stream()
+            .map(p -> p.getVacante().getIdVacante()).collect(java.util.stream.Collectors.toSet());
+    }
+
     public long contarTodas() {
         return postulacionDAO.count();
+    }
+
+    public long contarPorEstado(String estado) {
+        return postulacionDAO.countByEstadoNombre(estado);
+    }
+
+    public long contarPorVacante(Integer idVacante) {
+        return postulacionDAO.countByVacanteId(idVacante);
     }
 
     @Transactional(rollbackFor = IOException.class)
     public void registrarPostulacion(PostulacionRequestDto dto, String correoCandidato) throws IOException {
         Usuario candidato = buscarCandidato(correoCandidato);
         Vacante vacante = vacanteDAO.buscarPorId(dto.getIdVacante())
-                .orElseThrow(() -> new IllegalArgumentException("vacanteNoDisponible"));
-
+            .orElseThrow(() -> new IllegalArgumentException("vacanteNoDisponible"));
         if (!"PUBLICADA".equalsIgnoreCase(vacante.getEstado())
                 || (vacante.getFechaCierre() != null && vacante.getFechaCierre().isBefore(LocalDate.now()))) {
             throw new IllegalArgumentException("vacanteNoDisponible");
         }
-
-        if (postulacionDAO.findByCandidatoIdUsuarioAndVacanteIdVacante(
-                candidato.getIdUsuario(), vacante.getIdVacante()).isPresent()) {
+        if (postulacionDAO.findByCandidatoIdUsuarioAndVacanteIdVacante(candidato.getIdUsuario(), vacante.getIdVacante()).isPresent()) {
             throw new IllegalArgumentException("postulacionDuplicada");
         }
+        CurriculumVitae cv = guardarArchivo(archivoDesde(dto), candidato);
+        EstadoPostulacion estadoInicial = estadoDAO.findByNombre("RECIBIDA")
+            .orElseThrow(() -> new IllegalStateException("Estado base no configurado"));
+        Postulacion postulacion = new Postulacion();
+        postulacion.setCandidato(candidato);
+        postulacion.setVacante(vacante);
+        postulacion.setCurriculum(cv);
+        postulacion.setEstado(estadoInicial);
+        postulacionDAO.save(postulacion);
+        log.info("Postulación registrada para candidato {} y vacante {}", candidato.getIdUsuario(), vacante.getIdVacante());
+    }
 
-        MultipartFile archivo = dto.getArchivoCv();
+    @Transactional(rollbackFor = IOException.class)
+    public CurriculumVitae registrarCvEnTalentPool(MultipartFile archivo, String correoCandidato) throws IOException {
+        return guardarArchivo(archivo, buscarCandidato(correoCandidato));
+    }
+
+    public CurriculumVitae obtenerCvParaCandidato(Integer idCv, String correoCandidato) {
+        Usuario candidato = buscarCandidato(correoCandidato);
+        CurriculumVitae cv = curriculumDAO.findById(idCv)
+            .orElseThrow(() -> new IllegalArgumentException("CV no encontrado."));
+        if (!cv.getCandidato().getIdUsuario().equals(candidato.getIdUsuario())) {
+            throw new IllegalArgumentException("No tienes permiso para descargar este CV.");
+        }
+        return cv;
+    }
+
+    public CurriculumVitae obtenerCvParaReclutador(Integer idCv) {
+        return curriculumDAO.findById(idCv)
+            .orElseThrow(() -> new IllegalArgumentException("CV no encontrado."));
+    }
+
+    public List<CurriculumVitae> listarCvCandidato(Integer idCandidato) {
+        return curriculumDAO.findByCandidatoIdUsuario(idCandidato);
+    }
+
+    private MultipartFile archivoDesde(PostulacionRequestDto dto) {
+        return dto.getArchivoCv();
+    }
+
+    private CurriculumVitae guardarArchivo(MultipartFile archivo, Usuario candidato) throws IOException {
         if (archivo == null || archivo.isEmpty() || archivo.getSize() > MAX_CV_SIZE) {
             throw new IllegalArgumentException("formatoInvalido");
         }
-
         String nombreOriginal = normalizarNombreArchivo(archivo.getOriginalFilename());
         if (!nombreOriginal.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             throw new IllegalArgumentException("formatoInvalido");
         }
-
         byte[] contenido = archivo.getBytes();
         if (contenido.length < PDF_SIGNATURE.length || !coincideFirmaPdf(contenido)) {
             throw new IllegalArgumentException("formatoInvalido");
         }
 
-        EstadoPostulacion estadoInicial = estadoDAO.findByNombre("RECIBIDA")
-                .orElseThrow(() -> new IllegalStateException("Estado base no configurado"));
-
         Path carpeta = Paths.get("uploads", "cvs").toAbsolutePath().normalize();
         Files.createDirectories(carpeta);
         Path rutaArchivo = carpeta.resolve(UUID.randomUUID() + ".pdf").normalize();
-        if (!rutaArchivo.startsWith(carpeta)) {
-            throw new IllegalArgumentException("Nombre de archivo no permitido");
-        }
+        if (!rutaArchivo.startsWith(carpeta)) throw new IllegalArgumentException("Nombre de archivo no permitido");
 
         Files.write(rutaArchivo, contenido, StandardOpenOption.CREATE_NEW);
-        boolean registroCompletado = false;
         try {
             CurriculumVitae cv = new CurriculumVitae();
             cv.setCandidato(candidato);
             cv.setNombreArchivo(nombreOriginal);
             cv.setArchivoUrl(rutaArchivo.toString());
-            cv = curriculumDAO.save(cv);
-
-            Postulacion postulacion = new Postulacion();
-            postulacion.setCandidato(candidato);
-            postulacion.setVacante(vacante);
-            postulacion.setCurriculum(cv);
-            postulacion.setEstado(estadoInicial);
-            postulacionDAO.save(postulacion);
-
-            registroCompletado = true;
-            log.info("Postulación registrada: candidato {}, vacante {}",
-                    candidato.getIdUsuario(), vacante.getIdVacante());
-        } finally {
-            if (!registroCompletado) {
-                try {
-                    Files.deleteIfExists(rutaArchivo);
-                } catch (IOException errorLimpieza) {
-                    log.warn("No se pudo eliminar el CV temporal {}", rutaArchivo, errorLimpieza);
-                }
-            }
+            return curriculumDAO.save(cv);
+        } catch (RuntimeException e) {
+            Files.deleteIfExists(rutaArchivo);
+            throw e;
         }
     }
 
     private Usuario buscarCandidato(String correo) {
         return usuarioDAO.findByCorreo(correo)
-                .filter(usuario -> "CANDIDATO".equalsIgnoreCase(usuario.getRol()))
-                .filter(usuario -> "ACTIVO".equalsIgnoreCase(usuario.getEstado()))
-                .orElseThrow(() -> new IllegalArgumentException("candidatoNoValido"));
+            .filter(u -> "CANDIDATO".equalsIgnoreCase(u.getRol()))
+            .filter(u -> "ACTIVO".equalsIgnoreCase(u.getEstado()))
+            .orElseThrow(() -> new IllegalArgumentException("candidatoNoValido"));
     }
 
     private String normalizarNombreArchivo(String nombre) {
-        if (nombre == null || nombre.isBlank()) {
-            return "curriculum.pdf";
-        }
+        if (nombre == null || nombre.isBlank()) return "curriculum.pdf";
         String limpio = nombre.replace('\\', '/');
         limpio = limpio.substring(limpio.lastIndexOf('/') + 1).trim();
-        if (limpio.isBlank()) {
-            return "curriculum.pdf";
-        }
+        if (limpio.isBlank()) return "curriculum.pdf";
         return limpio.length() > 200 ? limpio.substring(limpio.length() - 200) : limpio;
     }
 
-    private boolean coincideFirmaPdf(byte[] contenido) {
-        for (int i = 0; i < PDF_SIGNATURE.length; i++) {
-            if (contenido[i] != PDF_SIGNATURE[i]) {
-                return false;
-            }
-        }
+    private boolean coincideFirma(byte[] contenido) {
+        for (int i = 0; i < PDF_SIGNATURE.length; i++) if (contenido[i] != PDF_SIGNATURE[i]) return false;
         return true;
+    }
+
+    private boolean coincideFirmaPdf(byte[] contenido) {
+        return coincideFirma(contenido);
     }
 }
