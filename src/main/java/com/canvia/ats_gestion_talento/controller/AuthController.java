@@ -20,15 +20,15 @@ public class AuthController {
 
     private final UsuarioService usuarioService;
 
-    @Value("\${app.demo-credentials-visible:false}")
+    @Value("${app.demo-credentials-visible:false}")
     private boolean mostrarCredencialesDemo;
-    @Value("\${app.demo.candidate-email:}")
+    @Value("${app.demo.candidate-email:}")
     private String correoCandidato;
-    @Value("\${app.demo.candidate-password:}")
+    @Value("${app.demo.candidate-password:}")
     private String passwordCandidato;
-    @Value("\${app.demo.recruiter-email:}")
+    @Value("${app.demo.recruiter-email:}")
     private String correoReclutador;
-    @Value("\${app.demo.recruiter-password:}")
+    @Value("${app.demo.recruiter-password:}")
     private String passwordReclutador;
 
     @GetMapping("/")
