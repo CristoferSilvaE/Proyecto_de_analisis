@@ -42,6 +42,21 @@
         .stepper-item.rejected .step-name { color: #dc3545; }
         
         .badge-status { font-weight: 600; padding: 0.4em 0.8em; }
+        .interviews-panel { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:1.5rem; box-shadow:0 5px 18px rgba(15,23,42,.035); }
+        .interview-card { display:flex; gap:1rem; align-items:center; padding:1rem; border:1px solid #e8edf5; border-radius:14px; background:#fff; transition:border-color .2s, box-shadow .2s; }
+        .interview-card:hover { border-color:#bfdbfe; box-shadow:0 8px 20px rgba(37,99,235,.07); }
+        .interview-date { flex:0 0 76px; min-height:82px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:12px; background:#eff6ff; color:#1d4ed8; }
+        .interview-date .month { font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+        .interview-date strong { font-size:1.65rem; line-height:1.15; }
+        .interview-date .time { font-size:.72rem; font-weight:700; margin-top:.15rem; }
+        .interview-meta { display:flex; flex-wrap:wrap; gap:.45rem 1rem; color:#64748b; font-size:.82rem; }
+        .interview-meta i { color:#2563eb; margin-right:.25rem; }
+        .interview-status { font-size:.7rem; font-weight:800; letter-spacing:.03em; border-radius:999px; padding:.4rem .7rem; }
+        .interview-status.scheduled { color:#1d4ed8; background:#dbeafe; }
+        .interview-status.done { color:#15803d; background:#dcfce7; }
+        .interview-status.cancelled { color:#b91c1c; background:#fee2e2; }
+        .interview-link { font-size:.82rem; font-weight:700; text-decoration:none; }
+        @media(max-width:575.98px) { .interviews-panel { padding:1rem; } .interview-card { align-items:flex-start; } .interview-date { flex-basis:64px; min-height:76px; } }
     </style>
 </head>
 <body>
@@ -74,13 +89,43 @@
         <p class="text-muted">Supervisa en tiempo real el progreso de tus candidaturas, score ATS y citaciones de entrevistas.</p>
     </div>
 
-    <section th:if="${!#lists.isEmpty(entrevistas)}" class="card border-0 shadow-sm mb-4">
-        <div class="card-body p-4">
-            <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event text-primary me-2"></i>Mis entrevistas</h5>
-            <div th:each="entrevista : ${entrevistas}" class="d-flex justify-content-between align-items-center border-bottom py-3">
-                <div><strong th:text="${entrevista.postulacion.vacante.titulo}">Vacante</strong><div class="text-muted small"><span th:text="${#temporals.format(entrevista.fechaHora,'dd/MM/yyyy HH:mm')}"></span> · <span th:text="${entrevista.modalidad}"></span> · <span th:text="${entrevista.tipo}"></span></div></div>
-                <div class="text-end"><span class="badge bg-primary-subtle text-primary" th:text="${entrevista.estado}">PROGRAMADA</span><div th:if="${entrevista.enlaceReunion != null}" class="small mt-1"><a th:href="${entrevista.enlaceReunion}" target="_blank" rel="noopener">Abrir reunión</a></div></div>
+    <section th:if="${!#lists.isEmpty(entrevistas)}" class="interviews-panel mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <span class="text-primary small fw-bold text-uppercase">Agenda de selección</span>
+                <h5 class="fw-bold mb-0"><i class="bi bi-calendar-event me-2"></i>Mis entrevistas</h5>
             </div>
+            <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2"
+                  th:text="${#lists.size(entrevistas)} + ' entrevista(s)'">1 entrevista</span>
+        </div>
+        <div class="d-flex flex-column gap-3">
+            <article th:each="entrevista : ${entrevistas}" class="interview-card">
+                <div class="interview-date">
+                    <span class="month" th:text="${#temporals.format(entrevista.fechaHora,'MMM')}">DIC</span>
+                    <strong th:text="${#temporals.format(entrevista.fechaHora,'dd')}">12</strong>
+                    <span class="time" th:text="${#temporals.format(entrevista.fechaHora,'HH:mm')}">17:00</span>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-2">
+                        <div>
+                            <h6 class="fw-bold mb-1" th:text="${entrevista.postulacion.vacante.titulo}">Vacante</h6>
+                            <div class="text-muted small">Entrevista de selección · Canvia ATS</div>
+                        </div>
+                        <span class="interview-status"
+                              th:classappend="${entrevista.estado == 'REALIZADA'} ? ' done' : (${entrevista.estado == 'CANCELADA'} ? ' cancelled' : ' scheduled')"
+                              th:text="${entrevista.estado}">PROGRAMADA</span>
+                    </div>
+                    <div class="interview-meta">
+                        <span><i class="bi bi-camera-video"></i><span th:text="${entrevista.modalidad}">VIRTUAL</span></span>
+                        <span><i class="bi bi-clipboard-check"></i><span th:text="${entrevista.tipo}">TECNICA</span></span>
+                    </div>
+                    <a th:if="${entrevista.enlaceReunion != null and entrevista.estado != 'CANCELADA' and entrevista.estado != 'REALIZADA'}"
+                       th:href="${entrevista.enlaceReunion}" target="_blank" rel="noopener"
+                       class="interview-link d-inline-block mt-2"><i class="bi bi-box-arrow-up-right me-1"></i>Abrir reunión</a>
+                    <span th:if="${entrevista.estado == 'CANCELADA'}" class="small text-danger d-block mt-2">Esta entrevista fue cancelada.</span>
+                    <span th:if="${entrevista.estado == 'REALIZADA'}" class="small text-success d-block mt-2">Entrevista realizada.</span>
+                </div>
+            </article>
         </div>
     </section>
 
