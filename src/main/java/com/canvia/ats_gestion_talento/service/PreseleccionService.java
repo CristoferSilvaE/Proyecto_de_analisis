@@ -33,6 +33,7 @@ public class PreseleccionService {
     private final UsuarioDAO usuarioDAO;
     private final PdfService pdfService;
     private final HistorialService historialService;
+    private final NotificacionService notificacionService;
 
     public long contarEvaluaciones() {
         return evaluacionDAO.count();
@@ -112,6 +113,19 @@ public class PreseleccionService {
         evaluacion = evaluacionDAO.save(evaluacion);
         historialService.cambiarEstado(postulacion, veredicto, reclutador,
             "Evaluación ATS completada. Puntaje: " + puntajeTotal + "/100.");
+
+        String asunto = "Resultado ATS: " + veredicto + " - " + postulacion.getVacante().getTitulo();
+        if (asunto.length() > 150) asunto = asunto.substring(0, 150);
+        String mensaje = "Hola " + postulacion.getCandidato().getNombres() + ", tu CV para la vacante \""
+            + postulacion.getVacante().getTitulo() + "\" fue evaluado. Resultado: " + veredicto
+            + ". Puntaje de coincidencia: " + puntajeTotal + "/100."
+            + " Este resultado es una ayuda automatizada y no reemplaza la revisión del equipo de selección.";
+        if (!identidadVerificada) {
+            mensaje += " Además, el nombre del CV requiere verificación manual porque no coincide con los datos registrados.";
+        }
+        notificacionService.registrarNotificacionSistema(postulacion.getCandidato(), postulacion,
+            "ATS", asunto, mensaje);
+
         log.info("Evaluación ATS {} para postulación {}. Resultado: {}, puntaje: {}",
             evaluacion.getIdEvaluacion(), idPostulacion, veredicto, puntajeTotal);
         return evaluacion;
