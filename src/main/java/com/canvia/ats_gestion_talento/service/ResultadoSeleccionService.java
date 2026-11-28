@@ -63,6 +63,10 @@ public class ResultadoSeleccionService {
                 .filter(u -> "RECLUTADOR".equalsIgnoreCase(u.getRol()))
                 .filter(u -> "ACTIVO".equalsIgnoreCase(u.getEstado()))
                 .orElseThrow(() -> new IllegalArgumentException("reclutadorNoEncontrado"));
+        if (postulacion.getVacante().getReclutador() == null
+                || !postulacion.getVacante().getReclutador().getIdUsuario().equals(reclutador.getIdUsuario())) {
+            throw new IllegalArgumentException("vacanteNoPropia");
+        }
 
         // resultado_seleccion es único por postulación: si ya hay uno (PENDIENTE), se actualiza.
         ResultadoSeleccion registro = resultadoDAO.findByPostulacionIdPostulacion(postulacion.getIdPostulacion())

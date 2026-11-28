@@ -46,9 +46,9 @@ public class EntrevistaController {
     private final ResultadoSeleccionService resultadoService;
 
     @GetMapping
-    public String verEntrevistas(Model model) {
+    public String verEntrevistas(Model model, Principal principal) {
         model.addAttribute("postulaciones", entrevistaService.listarPostulacionesAptas());
-        model.addAttribute("entrevistas", entrevistaService.listarTodas());
+        model.addAttribute("entrevistas", entrevistaService.listarPorReclutador(principal.getName()));
         model.addAttribute("entrevistaDto", new EntrevistaDto());
         model.addAttribute("resultadoDto", new ResultadoSeleccionDto());
         return "reclutador/entrevistas";
