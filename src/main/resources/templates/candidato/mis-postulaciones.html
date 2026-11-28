@@ -81,6 +81,16 @@
         <p class="text-muted">Supervisa en tiempo real el progreso de tus candidaturas, score ATS y citaciones de entrevistas.</p>
     </div>
 
+    <section th:if="${!#lists.isEmpty(entrevistas)}" class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event text-primary me-2"></i>Mis entrevistas</h5>
+            <div th:each="entrevista : ${entrevistas}" class="d-flex justify-content-between align-items-center border-bottom py-3">
+                <div><strong th:text="${entrevista.postulacion.vacante.titulo}">Vacante</strong><div class="text-muted small"><span th:text="${#temporals.format(entrevista.fechaHora,'dd/MM/yyyy HH:mm')}"></span> · <span th:text="${entrevista.modalidad}"></span> · <span th:text="${entrevista.tipo}"></span></div></div>
+                <div class="text-end"><span class="badge bg-primary-subtle text-primary" th:text="${entrevista.estado}">PROGRAMADA</span><div th:if="${entrevista.enlaceReunion != null}" class="small mt-1"><a th:href="${entrevista.enlaceReunion}" target="_blank" rel="noopener">Abrir reunión</a></div></div>
+            </div>
+        </div>
+    </section>
+
     <!-- Dashboard Stats (Valores simulados para maqueta) -->
     <div class="d-flex gap-3 mb-5">
         <div class="stat-card">
