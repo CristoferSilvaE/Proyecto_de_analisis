@@ -93,7 +93,9 @@ public class VacanteService {
       criterio.setVacante(vacante);
       criterio.setNombre(criterios.get(i));
       criterio.setDescripcion("Criterio de evaluación ATS");
-      criterio.setObligatorio(true);
+      // Los criterios ingresados alimentan el puntaje ponderado; no son filtros excluyentes.
+      // Si en el futuro se habilitan criterios obligatorios, deberán configurarse explícitamente.
+      criterio.setObligatorio(false);
       criterio.setPeso(peso);
 
       criterioVacanteDAO.save(criterio);
