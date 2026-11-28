@@ -102,6 +102,37 @@
         border-bottom: 2px solid #0f1c2e;
         background: transparent;
       }
+      .auth-tabs {
+        display:flex; align-items:center; gap:.35rem; padding:.35rem;
+        background:#f1f5f9; border:1px solid #e7edf5; border-radius:12px;
+        margin:0; flex:1; max-width:330px;
+      }
+      .auth-tab {
+        flex:1; display:inline-flex; justify-content:center; align-items:center;
+        min-height:42px; padding:.55rem .8rem; border:1px solid transparent;
+        border-radius:9px; color:#64748b; text-decoration:none; font-size:.9rem;
+        font-weight:700; transition:all .18s ease; white-space:nowrap;
+      }
+      .auth-tab:hover { color:#1d4ed8; background:rgba(255,255,255,.7); }
+      .auth-tab.active {
+        color:#17365d; background:#fff; border-color:#e2e8f0;
+        box-shadow:0 2px 7px rgba(15,23,42,.07);
+      }
+      .btn-login-submit {
+        min-height:50px; border:0; border-radius:10px; font-weight:700;
+        letter-spacing:.01em; background:linear-gradient(135deg,#2878f0,#1559d6);
+        box-shadow:0 7px 16px rgba(37,99,235,.2); transition:all .18s ease;
+      }
+      .btn-login-submit:hover, .btn-login-submit:focus {
+        background:linear-gradient(135deg,#1d6be2,#124fc3);
+        box-shadow:0 9px 20px rgba(37,99,235,.27); transform:translateY(-1px);
+      }
+      .btn-login-submit:active { transform:translateY(0); }
+      @media (max-width: 767.98px) {
+        .login-card { flex-direction:column; margin:1rem; }
+        .info-panel, .form-panel { width:100%; padding:2rem; }
+        .auth-tabs { max-width:none; }
+      }
       .role-selector {
         display: flex;
         background: #f1f5f9;
@@ -220,26 +251,28 @@
 
         <!-- Panel Derecho de Formulario -->
         <div class="form-panel">
-          <div class="d-flex justify-content-between align-items-center mb-4">
-            <ul class="nav nav-tabs">
-              <li class="nav-item">
-                <span class="nav-link active">Iniciar Sesión</span>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" th:href="@{/registro}">Crear Cuenta</a>
-              </li>
-            </ul>
-            <span
-              class="badge bg-success-subtle text-success border border-success-subtle rounded-pill"
-              ><i class="bi bi-circle-fill small me-1"></i>Sistema
-              Operativo</span
-            >
+          <div class="d-flex justify-content-between align-items-center gap-3 mb-4 flex-wrap">
+            <div class="auth-tabs" role="tablist" aria-label="Acceso a Canvia ATS">
+              <span class="auth-tab active" role="tab" aria-selected="true">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+              </span>
+              <a class="auth-tab" role="tab" aria-selected="false" th:href="@{/registro}">
+                <i class="bi bi-person-plus me-2"></i>Crear cuenta
+              </a>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+              <i class="bi bi-circle-fill small me-1"></i>Sistema operativo
+            </span>
           </div>
 
           <!-- Alerta de Error -->
 
           <div th:if="${param.error}" class="alert alert-danger py-2 small">
             Correo o contraseña incorrectos.
+          </div>
+          <div th:if="${param.rolMismatch}" class="alert alert-warning py-2 small">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            El perfil seleccionado no coincide con el tipo de cuenta de este correo. Selecciona el perfil correcto e inténtalo nuevamente.
           </div>
 
           <div th:if="${param.logout}" class="alert alert-success py-2 small">
@@ -420,7 +453,7 @@
               >
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 mb-4">
+            <button type="submit" class="btn btn-primary btn-login-submit w-100 mb-4">
               Ingresar a Canvia ATS <i class="bi bi-arrow-right ms-2"></i>
             </button>
 
