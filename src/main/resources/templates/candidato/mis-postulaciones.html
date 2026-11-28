@@ -112,7 +112,7 @@
                             <div class="text-muted small">Entrevista de selección · Canvia ATS</div>
                         </div>
                         <span class="interview-status"
-                              th:classappend="${entrevista.estado == 'REALIZADA'} ? ' done' : (${entrevista.estado == 'CANCELADA'} ? ' cancelled' : ' scheduled')"
+                              th:classappend="${entrevista.estado == 'REALIZADA' ? ' done' : (entrevista.estado == 'CANCELADA' ? ' cancelled' : ' scheduled')}"
                               th:text="${entrevista.estado}">PROGRAMADA</span>
                     </div>
                     <div class="interview-meta">
