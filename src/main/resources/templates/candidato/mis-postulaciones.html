@@ -56,17 +56,18 @@
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
                 <li class="nav-item"><a class="nav-link" th:href="@{/candidato/vacantes}">Vacantes Disponibles</a></li>
                 <li class="nav-item"><a class="nav-link active" href="#">Mis Postulaciones</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Alertas de Empleo</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/candidato/notificaciones}">Notificaciones</a></li>
             </ul>
             <div class="d-flex align-items-center">
                 <i class="bi bi-bell fs-5 text-muted me-4 cursor-pointer"></i>
                 <div class="d-flex align-items-center">
                     <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width:35px; height:35px;">C</div>
                     <div class="lh-1">
-                        <div class="fw-bold text-dark fs-6">Candidato Test</div>
+                        <div class="fw-bold text-dark fs-6" th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Candidato</div>
                         <small class="text-muted" style="font-size: 0.75rem;">Usuario Registrado</small>
                     </div>
                 </div>
+                <form th:action="@{/logout}" method="post" class="ms-3"><button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right me-1"></i>Salir</button></form>
             </div>
         </div>
     </div>
@@ -96,7 +97,7 @@
                 <div class="stat-title">Postulaciones Totales</div>
                 <i class="bi bi-card-list text-primary bg-primary-subtle p-1 rounded"></i>
             </div>
-            <div class="stat-value">5</div>
+            <div class="stat-value" th:text="${#lists.size(postulaciones)}">0</div>
             <div class="text-muted small mt-2">candidaturas</div>
         </div>
         <div class="stat-card">
@@ -104,7 +105,7 @@
                 <div class="stat-title">En Preselección</div>
                 <i class="bi bi-cpu text-primary bg-primary-subtle p-1 rounded"></i>
             </div>
-            <div class="stat-value">2</div>
+            <div class="stat-value" th:text="${#lists.size(postulaciones.?[estado.nombre == 'PRESELECCIONADO'])}">0</div>
             <div class="text-primary small mt-2 fw-bold">ATS Score >85%</div>
         </div>
         <div class="stat-card">
@@ -112,7 +113,7 @@
                 <div class="stat-title">En Entrevistas</div>
                 <i class="bi bi-person-video2 text-primary bg-primary-subtle p-1 rounded"></i>
             </div>
-            <div class="stat-value">1</div>
+            <div class="stat-value" th:text="${#lists.size(postulaciones.?[estado.nombre == 'EN_ENTREVISTA'])}">0</div>
             <div class="text-muted small mt-2">Técnica agendada</div>
         </div>
         <div class="stat-card">
@@ -120,7 +121,7 @@
                 <div class="stat-title">Finalizadas</div>
                 <i class="bi bi-check-all text-primary bg-primary-subtle p-1 rounded"></i>
             </div>
-            <div class="stat-value">2</div>
+            <div class="stat-value" th:text="${#lists.size(postulaciones.?[estado.nombre == 'SELECCIONADO' or estado.nombre == 'NO_SELECCIONADO' or estado.nombre == 'DESCARTADO'])}">0</div>
             <div class="text-muted small mt-2">1 oferta / 1 cerrada</div>
         </div>
     </div>
@@ -152,11 +153,12 @@
                 </div>
             </div>
             <div class="d-flex gap-2">
-                <button class="btn btn-outline-secondary btn-sm fw-bold"><i class="bi bi-download me-1"></i>Descargar CV</button>
-                <button class="btn btn-primary btn-sm fw-bold" th:if="${postulacion.estado.nombre == 'PRESELECCIONADO'}">Ver Detalles</button>
+                <a class="btn btn-outline-secondary btn-sm fw-bold" th:href="@{/candidato/cv/{id}(id=${postulacion.curriculum.idCurriculum})}"><i class="bi bi-download me-1"></i>Descargar CV</a>
+                <button type="button" class="btn btn-primary btn-sm fw-bold" data-bs-toggle="collapse" th:data-bs-target="'#detallePostulacion' + ${postulacion.idPostulacion}">Ver Detalles</button>
             </div>
         </div>
 
+        <div class="collapse mb-3" th:id="'detallePostulacion' + ${postulacion.idPostulacion}"><div class="card card-body small"><strong>Estado actual:</strong> <span th:text="${postulacion.estado.nombre}"></span><p class="mb-0 mt-2">El seguimiento se actualiza cuando el equipo de selección registra avances en tu postulación.</p></div></div>
         <!-- Stepper Dinámico (Línea de tiempo) -->
         <div class="stepper-wrapper bg-light rounded-4 p-4 mt-4">
             
@@ -180,7 +182,7 @@
                 
                 <!-- Descripciones dinámicas según resultado del ATS -->
                 <div class="step-desc" th:if="${postulacion.estado.nombre == 'PRESELECCIONADO'}">
-                    <span class="badge bg-primary rounded-pill">Score: 92% Match</span>
+                    <span class="badge bg-primary rounded-pill">Preseleccionado por ATS</span>
                 </div>
                 <div class="step-desc" th:if="${postulacion.estado.nombre == 'RECIBIDA'}">Pendiente escaneo</div>
                 <div class="step-desc text-danger" th:if="${postulacion.estado.nombre == 'DESCARTADO'}">No supera filtros</div>
@@ -188,16 +190,16 @@
             
             <!-- Paso 3: Entrevista (Bloqueado a menos que avance a más estados) -->
             <div class="stepper-item">
-                <div class="step-counter">3</div>
+                <div class="step-counter" th:text="${postulacion.estado.nombre == 'EN_ENTREVISTA' or postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO' ? '✓' : '3'}">3</div>
                 <div class="step-name">3. Entrevista</div>
-                <div class="step-desc">En asignación</div>
+                <div class="step-desc" th:text="${postulacion.estado.nombre == 'EN_ENTREVISTA' ? 'Entrevista en proceso' : 'Pendiente'}">Pendiente</div>
             </div>
             
             <!-- Paso 4: Veredicto -->
             <div class="stepper-item">
-                <div class="step-counter">4</div>
+                <div class="step-counter" th:text="${postulacion.estado.nombre == 'SELECCIONADO' or postulacion.estado.nombre == 'NO_SELECCIONADO' ? '✓' : '4'}">4</div>
                 <div class="step-name">4. Veredicto Final</div>
-                <div class="step-desc">Pendiente</div>
+                <div class="step-desc" th:text="${postulacion.estado.nombre == 'SELECCIONADO' ? 'Seleccionado' : (postulacion.estado.nombre == 'NO_SELECCIONADO' ? 'No seleccionado' : 'Pendiente')}">Pendiente</div>
             </div>
         </div>
         

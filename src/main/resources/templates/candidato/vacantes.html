@@ -167,14 +167,14 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom py-3">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="#">
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/candidato/vacantes}">
                 <i class="bi bi-briefcase-fill text-primary me-2"></i> Canvia ATS
             </a>
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
-                    <li class="nav-item"><a class="nav-link active" href="#">Vacantes Disponibles</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Mis Postulaciones</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Alertas de Empleo</a></li>
+                    <li class="nav-item"><a class="nav-link active" th:href="@{/candidato/vacantes}">Vacantes Disponibles</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/candidato/mis-postulaciones}">Mis Postulaciones</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/candidato/notificaciones}">Notificaciones</a></li>
                 </ul>
                 <div class="d-flex align-items-center">
                     <i class="bi bi-bell fs-5 text-muted me-4 cursor-pointer"></i>
@@ -182,10 +182,11 @@
                         <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
                             style="width:35px; height:35px;">C</div>
                         <div class="lh-1">
-                            <div class="fw-bold text-dark fs-6">Candidato Test</div>
+                            <div class="fw-bold text-dark fs-6" th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Candidato</div>
                             <small class="text-muted" style="font-size: 0.75rem;">Usuario Registrado</small>
                         </div>
                     </div>
+                    <form th:action="@{/logout}" method="post" class="ms-3"><button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right me-1"></i>Salir</button></form>
                 </div>
             </div>
         </div>
@@ -221,35 +222,36 @@
 
         <!-- Buscador -->
         <div class="search-box">
-            <form class="row g-3 align-items-end">
+            <form class="row g-3 align-items-end" method="get" th:action="@{/candidato/vacantes}">
                 <div class="col-md-5">
                     <label class="form-label text-muted small fw-bold">Palabra clave o cargo</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white border-end-0"><i
                                 class="bi bi-search text-muted"></i></span>
-                        <input type="text" class="form-control border-start-0 ps-0"
+                        <input type="text" name="q" th:value="${q}" class="form-control border-start-0 ps-0"
                             placeholder="Ej: Senior Java, DevOps, React...">
                     </div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label text-muted small fw-bold">Área de Especialidad</label>
-                    <select class="form-select">
-                        <option selected>Todas las áreas</option>
-                        <option>Desarrollo Backend</option>
-                        <option>Cloud & DevOps</option>
-                        <option>QA Automation</option>
+                    <select class="form-select" name="area">
+                        <option value="">Todas las áreas</option>
+                        <option value="Desarrollo Backend" th:selected="${areaFiltro == 'Desarrollo Backend'}">Desarrollo Backend</option>
+                        <option value="Cloud" th:selected="${areaFiltro == 'Cloud'}">Cloud & DevOps</option>
+                        <option value="QA" th:selected="${areaFiltro == 'QA'}">QA Automation</option>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label text-muted small fw-bold">Modalidad</label>
-                    <select class="form-select">
-                        <option selected>Cualquiera</option>
-                        <option>Remoto</option>
-                        <option>Híbrido</option>
+                    <select class="form-select" name="modalidad">
+                        <option value="">Cualquiera</option>
+                        <option value="Remoto" th:selected="${modalidadFiltro == 'Remoto'}">Remoto</option>
+                        <option value="Híbrido" th:selected="${modalidadFiltro == 'Híbrido'}">Híbrido</option>
+                        <option value="Presencial" th:selected="${modalidadFiltro == 'Presencial'}">Presencial</option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <button type="button" class="btn btn-search text-white w-100"><i class="bi bi-funnel me-1"></i>
+                    <button type="submit" class="btn btn-search text-white w-100"><i class="bi bi-funnel me-1"></i>
                         Buscar</button>
                 </div>
             </form>
@@ -324,8 +326,8 @@
                             <i class="bi bi-clock me-1"></i> Cierra pronto
                         </div>
                         <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal"
-                            th:data-bs-target="'#postularModal' + ${vacante.idVacante}">
-                            Postular Ahora <i class="bi bi-arrow-right ms-1"></i>
+                            th:disabled="${vacantesPostuladas.contains(vacante.idVacante)}" th:data-bs-target="'#postularModal' + ${vacante.idVacante}">
+                            <span th:text="${vacantesPostuladas.contains(vacante.idVacante)} ? 'Ya postulaste' : 'Postular Ahora'">Postular Ahora</span> <i class="bi bi-arrow-right ms-1"></i>
                         </button>
                     </div>
                 </div>
@@ -390,11 +392,16 @@
                 <p class="text-muted mb-0 small">Únete a nuestra base de talento proactivo. Nuestros algoritmos ATS te
                     recomendarán vacantes afines a tu stack.</p>
             </div>
-            <button class="btn btn-outline-primary bg-white fw-bold"><i class="bi bi-person-lines-fill me-2"></i>Dejar
-                CV en Base de Talento</button>
+            <button type="button" class="btn btn-outline-primary bg-white fw-bold" data-bs-toggle="modal" data-bs-target="#modalTalentPool"><i class="bi bi-person-lines-fill me-2"></i>Dejar CV en Base de Talento</button>
         </div>
     </div>
-
+    <div class="modal fade" id="modalTalentPool" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Agregar CV a la base de talento</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form th:action="@{/candidato/talent-pool}" method="post" enctype="multipart/form-data"><div class="modal-body">
+        <p class="text-muted small">Tu CV quedará disponible para futuras oportunidades. PDF de máximo 5 MB.</p>
+        <input class="form-control" type="file" name="archivoCv" accept="application/pdf" required>
+      </div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" type="submit">Guardar CV</button></div></form>
+    </div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Script para validación y efecto de carga al subir el PDF -->
     <script>
