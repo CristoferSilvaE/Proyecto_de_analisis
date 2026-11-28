@@ -73,6 +73,7 @@ public class PreseleccionService {
         String textoCv = pdfService.extraerTextoDePdf(postulacion.getCurriculum().getArchivoUrl());
         if (textoCv == null || textoCv.isBlank()) throw new IllegalArgumentException("cvNoLegible");
         String cvNormalizado = normalizarTexto(textoCv);
+        boolean identidadVerificada = identidadVerificada(postulacion.getCandidato(), cvNormalizado);
 
         EvaluacionPreseleccion evaluacion = new EvaluacionPreseleccion();
         evaluacion.setPostulacion(postulacion);
@@ -103,13 +104,30 @@ public class PreseleccionService {
             ? "PRESELECCIONADO" : "DESCARTADO";
         evaluacion.setPuntajeTotal(puntajeTotal);
         evaluacion.setResultado(veredicto);
-        evaluacion.setObservaciones("Evaluación automatizada por coincidencia de criterios configurados en la vacante.");
+        String observaciones = "Evaluación automatizada por coincidencia textual de los criterios configurados en la vacante.";
+        observaciones += identidadVerificada
+            ? " IDENTIDAD_COINCIDE: se encontraron el primer nombre y apellido registrados en el CV."
+            : " IDENTIDAD_NO_VERIFICADA: el CV no contiene el primer nombre y primer apellido registrados del candidato. Se requiere revisión humana.";
+        evaluacion.setObservaciones(observaciones);
         evaluacion = evaluacionDAO.save(evaluacion);
         historialService.cambiarEstado(postulacion, veredicto, reclutador,
             "Evaluación ATS completada. Puntaje: " + puntajeTotal + "/100.");
         log.info("Evaluación ATS {} para postulación {}. Resultado: {}, puntaje: {}",
             evaluacion.getIdEvaluacion(), idPostulacion, veredicto, puntajeTotal);
         return evaluacion;
+    }
+
+    private boolean identidadVerificada(Usuario candidato, String cvNormalizado) {
+        if (candidato == null || cvNormalizado == null || cvNormalizado.isBlank()) return false;
+        String[] nombres = normalizarTexto(candidato.getNombres()).split(" ");
+        String[] apellidos = normalizarTexto(candidato.getApellidos()).split(" ");
+        if (nombres.length == 0 || apellidos.length == 0) return false;
+        return contienePalabra(cvNormalizado, nombres[0]) && contienePalabra(cvNormalizado, apellidos[0]);
+    }
+
+    private boolean contienePalabra(String texto, String palabra) {
+        return palabra != null && !palabra.isBlank()
+            && (" " + texto + " ").contains(" " + palabra + " ");
     }
 
     private String normalizarTexto(String texto) {
