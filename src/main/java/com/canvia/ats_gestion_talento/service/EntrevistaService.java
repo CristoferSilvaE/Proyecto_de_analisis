@@ -60,10 +60,13 @@ public class EntrevistaService {
     // ---------------------------------------------------------------- comandos
 
     @Transactional
-    public Entrevista programar(EntrevistaDto dto, Integer idReclutador) {
+    public Entrevista programar(EntrevistaDto dto, String correoReclutador) {
         Postulacion postulacion = postulacionDAO.findById(dto.getIdPostulacion())
                 .orElseThrow(() -> new IllegalArgumentException("postulacionNoEncontrada"));
-        Usuario reclutador = buscarReclutador(idReclutador);
+        Usuario reclutador = usuarioDAO.findByCorreo(correoReclutador)
+                .filter(usuario -> "RECLUTADOR".equalsIgnoreCase(usuario.getRol()))
+                .filter(usuario -> "ACTIVO".equalsIgnoreCase(usuario.getEstado()))
+                .orElseThrow(() -> new IllegalArgumentException("reclutadorNoEncontrado"));
 
         String estadoActual = postulacion.getEstado().getNombre();
         if (!ESTADOS_PERMITIDOS.contains(estadoActual)) {
@@ -161,14 +164,6 @@ public class EntrevistaService {
         return entrevista;
     }
 
-    private Usuario buscarReclutador(Integer idReclutador) {
-        Usuario reclutador = usuarioDAO.findById(idReclutador)
-                .orElseThrow(() -> new IllegalArgumentException("reclutadorNoEncontrado"));
-        if (!"RECLUTADOR".equals(reclutador.getRol())) {
-            throw new IllegalArgumentException("reclutadorNoEncontrado");
-        }
-        return reclutador;
-    }
 
     private void notificarEntrevista(Postulacion postulacion, Entrevista entrevista, String titulo) {
         Usuario candidato = postulacion.getCandidato();

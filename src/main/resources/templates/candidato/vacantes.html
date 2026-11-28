@@ -200,8 +200,13 @@
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
         </div>
         <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show mt-3 shadow-sm border-0">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> Ocurrió un error con tu postulación. Verifica que el
-            archivo sea un PDF válido.
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:switch="${param.error[0]}">
+                <span th:case="'formatoInvalido'">Adjunta un archivo PDF válido de máximo 5 MB.</span>
+                <span th:case="'postulacionDuplicada'">Ya registraste una postulación para esta vacante.</span>
+                <span th:case="'vacanteNoDisponible'">Esta vacante ya no está disponible para recibir postulaciones.</span>
+                <span th:case="*">Ocurrió un error con tu postulación. Verifica los datos e inténtalo nuevamente.</span>
+            </span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 

@@ -207,6 +207,14 @@
                     Score calculado.
                 </div>
 
+                <div th:if="${param.error}" class="alert alert-danger border-0">
+                    <span th:switch="${param.error[0]}">
+                        <span th:case="'postulacionYaEvaluada'">Esta postulación ya fue evaluada o cambió de estado.</span>
+                        <span th:case="'cvNoLegible'">No se pudo extraer texto del PDF. Verifica que no esté dañado o escaneado como imagen.</span>
+                        <span th:case="'postulacionNoEncontrada'">La postulación no existe.</span>
+                        <span th:case="*">No se pudo completar la evaluación ATS. Revisa el registro de la aplicación.</span>
+                    </span>
+                </div>
                 <div class="d-flex justify-content-between align-items-end mb-4">
                     <div>
                         <h2 class="fw-bold text-dark mb-1">Candidatos en Cola de Análisis</h2>

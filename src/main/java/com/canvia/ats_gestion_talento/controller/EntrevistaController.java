@@ -6,6 +6,7 @@ import com.canvia.ats_gestion_talento.service.EntrevistaService;
 import com.canvia.ats_gestion_talento.service.ResultadoSeleccionService;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
+import java.security.Principal;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,9 +26,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/reclutador/entrevistas")
 @RequiredArgsConstructor
 public class EntrevistaController {
-
-    // Reclutador de prueba, igual que en PanelReclutadorController; se reemplazará por la sesión.
-    private static final Integer ID_RECLUTADOR = 2;
 
     /** Traducción de los códigos de error de los servicios a mensajes para la vista. */
     private static final Map<String, String> MENSAJES_ERROR = Map.ofEntries(
@@ -57,12 +55,15 @@ public class EntrevistaController {
 
     @PostMapping("/programar")
     public String programar(@Valid @ModelAttribute("entrevistaDto") EntrevistaDto dto,
-                            BindingResult result, RedirectAttributes redirect) {
+                            BindingResult result, RedirectAttributes redirect, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         if (result.hasErrors()) {
             return conError(redirect, result.getAllErrors().get(0).getDefaultMessage());
         }
         return ejecutar(redirect, "Entrevista programada. Se registró la notificación al candidato.",
-                () -> entrevistaService.programar(dto, ID_RECLUTADOR));
+                () -> entrevistaService.programar(dto, principal.getName()));
     }
 
     @PostMapping("/{id}/reprogramar")
@@ -93,14 +94,17 @@ public class EntrevistaController {
 
     @PostMapping("/resultado")
     public String registrarResultado(@Valid @ModelAttribute("resultadoDto") ResultadoSeleccionDto dto,
-                                     BindingResult result, RedirectAttributes redirect) {
+                                     BindingResult result, RedirectAttributes redirect, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         if (result.hasErrors()) {
             return conError(redirect, result.getAllErrors().get(0).getDefaultMessage());
         }
         String exito = "PENDIENTE".equalsIgnoreCase(dto.getResultado())
                 ? "Observaciones guardadas. La decisión final queda pendiente."
                 : "Resultado registrado. Se registró la notificación al candidato.";
-        return ejecutar(redirect, exito, () -> resultadoService.registrar(dto, ID_RECLUTADOR));
+        return ejecutar(redirect, exito, () -> resultadoService.registrar(dto, principal.getName()));
     }
 
     // ---------------------------------------------------------------- auxiliares
