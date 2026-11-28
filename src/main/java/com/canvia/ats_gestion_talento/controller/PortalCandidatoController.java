@@ -79,6 +79,9 @@ public class PortalCandidatoController {
                 default -> "datosInvalidos";
             };
             return "redirect:/candidato/vacantes?error=" + codigo;
+        } catch (Exception e) {
+            log.error("Error inesperado al registrar la postulación del candidato {}", principal.getName(), e);
+            return "redirect:/candidato/vacantes?error=errorPostulacion";
         }
     }
 
