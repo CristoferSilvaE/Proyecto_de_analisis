@@ -34,9 +34,9 @@
                 </button>
             </li>
             <li>
-                <a class="dropdown-item" th:href="@{/cuenta/seguridad}">
+                <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalCambiarPassword">
                     <i class="bi bi-shield-lock me-2 text-primary"></i>Cambiar contraseña
-                </a>
+                </button>
             </li>
             <li><hr class="dropdown-divider my-2"></li>
             <li>
@@ -77,15 +77,19 @@
                         </div>
                     </div>
                     <div class="modal-footer border-0 pt-0">
-                        <a th:href="@{/cuenta/seguridad}" class="btn btn-outline-primary">
-                            <i class="bi bi-shield-lock me-1"></i>Seguridad
-                        </a>
+                        <button type="button" class="btn btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#modalCambiarPassword"
+                                data-bs-dismiss="modal">
+                            <i class="bi bi-shield-lock me-1"></i>Cambiar contraseña
+                        </button>
                         <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Listo</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <div th:replace="~{fragments/modal-password :: modal}"></div>
 </th:block>
 </body>
 </html>
