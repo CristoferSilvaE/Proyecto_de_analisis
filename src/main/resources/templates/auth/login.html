@@ -226,7 +226,7 @@
                 <a class="nav-link active" href="#">Iniciar Sesión</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" href="#">Crear Cuenta</a>
+                <a class="nav-link" th:href="@{/registro}">Crear Cuenta</a>
               </li>
             </ul>
             <span
@@ -436,7 +436,7 @@
 
             <div class="row gx-3">
               <div class="col-6">
-                <button type="button" class="social-btn">
+                <button type="button" class="social-btn" disabled title="Integración no habilitada en esta versión">
                   <i class="bi bi-google text-danger me-2"></i>Google Workspace
                 </button>
               </div>

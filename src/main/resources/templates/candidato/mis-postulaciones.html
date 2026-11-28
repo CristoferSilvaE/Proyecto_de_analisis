@@ -55,7 +55,7 @@
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
                 <li class="nav-item"><a class="nav-link" th:href="@{/candidato/vacantes}">Vacantes Disponibles</a></li>
-                <li class="nav-item"><a class="nav-link active" href="#">Mis Postulaciones</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/candidato/mis-postulaciones}">Mis Postulaciones</a></li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/candidato/notificaciones}">Notificaciones</a></li>
             </ul>
             <div class="d-flex align-items-center">
@@ -74,16 +74,7 @@
 </nav>
 
 <div class="container py-4">
-    <!-- Alerta Superior -->
-    <div class="alert alert-primary bg-primary-subtle border-primary-subtle d-flex justify-content-between align-items-center rounded-3 mb-4">
-        <div>
-            <i class="bi bi-check-circle-fill text-primary me-2 fs-5"></i>
-            <span class="fw-bold text-dark">Tienes 1 entrevista técnica confirmada esta semana</span>
-            <div class="text-muted small ms-4">Senior Java Backend Engineer • Miércoles 26 Feb, 10:30 AM (GMT-5)</div>
-        </div>
-        <button class="btn btn-primary btn-sm fw-bold"><i class="bi bi-camera-video-fill me-2"></i>Unirse a Teams</button>
-    </div>
-
+    <div th:if="${param.exito}" class="alert alert-success alert-dismissible fade show"><span>¡Tu postulación fue registrada correctamente!</span><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
     <div class="mb-4">
         <span class="text-primary small fw-bold"><i class="bi bi-stars me-1"></i> PORTAL DEL TALENTO CANVIA</span>
         <h2 class="fw-bold text-dark mb-1">Mis Postulaciones</h2>
@@ -166,7 +157,7 @@
             <div class="stepper-item completed">
                 <div class="step-counter"><i class="bi bi-check-lg"></i></div>
                 <div class="step-name">1. Recibida</div>
-                <div class="step-desc">CV Verificado</div>
+                <div class="step-desc">CV recibido</div>
             </div>
             
             <!-- Paso 2: ATS -->

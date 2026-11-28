@@ -201,8 +201,8 @@
           <a th:href="@{/reclutador/entrevistas}" class="menu-item"
             ><i class="bi bi-camera-video"></i> Entrevistas Técnicas</a
           >
-          <a th:href="@{/reclutador/dashboard}" class="menu-item"
-            ><i class="bi bi-sliders"></i> Configuración</a
+          <a th:href="@{/cuenta/seguridad}" class="menu-item"
+            ><i class="bi bi-sliders"></i> Seguridad</a
           >
         </div>
 
@@ -555,18 +555,30 @@
                     </a>
                   </td>
                   <td class="text-end pe-4">
-                    <button class="action-btn" title="Editar">
+                    <button type="button" class="action-btn" title="Editar vacante" data-bs-toggle="modal" th:data-bs-target="'#editarVacante' + ${vacante.idVacante}">
                       <i class="bi bi-pencil"></i>
                     </button>
-                    <button class="action-btn" title="Configurar IA">
-                      <i class="bi bi-cpu"></i>
-                    </button>
-                    <button
-                      class="action-btn text-danger"
-                      title="Pausar/Cerrar"
-                    >
-                      <i class="bi bi-pause-circle"></i>
-                    </button>
+                    <form th:if="${vacante.estado != 'CERRADA'}" th:action="@{/reclutador/vacantes/{id}/estado(id=${vacante.idVacante})}" method="post" class="d-inline">
+                      <input type="hidden" name="estado" th:value="${vacante.estado == 'PUBLICADA' ? 'PAUSADA' : 'PUBLICADA'}">
+                      <button type="submit" class="action-btn" th:title="${vacante.estado == 'PUBLICADA' ? 'Pausar' : 'Reactivar'}"><i class="bi" th:classappend="${vacante.estado == 'PUBLICADA' ? 'bi-pause-circle' : 'bi-play-circle'}"></i></button>
+                    </form>
+                    <form th:if="${vacante.estado != 'CERRADA'}" th:action="@{/reclutador/vacantes/{id}/estado(id=${vacante.idVacante})}" method="post" class="d-inline" onsubmit="return confirm('¿Cerrar definitivamente esta vacante?');">
+                      <input type="hidden" name="estado" value="CERRADA">
+                      <button type="submit" class="action-btn text-danger" title="Cerrar vacante"><i class="bi bi-x-circle"></i></button>
+                    </form>
+                    <div class="modal fade text-start" th:id="'editarVacante' + ${vacante.idVacante}" tabindex="-1">
+                      <div class="modal-dialog modal-lg"><div class="modal-content">
+                        <div class="modal-header"><h5 class="modal-title">Editar vacante</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <form th:action="@{/reclutador/vacantes/{id}/editar(id=${vacante.idVacante})}" method="post">
+                          <div class="modal-body">
+                            <div class="mb-3"><label class="form-label">Título</label><input class="form-control" name="titulo" maxlength="150" th:value="${vacante.titulo}" required></div>
+                            <div class="mb-3"><label class="form-label">Descripción</label><textarea class="form-control" name="descripcion" rows="3" th:text="${vacante.descripcion}" required></textarea></div>
+                            <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Área</label><input class="form-control" name="area" maxlength="100" th:value="${vacante.area}" required></div><div class="col-md-6 mb-3"><label class="form-label">Ubicación</label><input class="form-control" name="ubicacion" maxlength="150" th:value="${vacante.ubicacion}" required></div></div>
+                            <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Modalidad</label><select class="form-select" name="modalidad" required><option value="Presencial" th:selected="${vacante.modalidad == 'Presencial'}">Presencial</option><option value="Híbrido" th:selected="${vacante.modalidad == 'Híbrido'}">Híbrido</option><option value="Remoto" th:selected="${vacante.modalidad == 'Remoto'}">Remoto</option></select></div><div class="col-md-6 mb-3"><label class="form-label">Fecha de cierre</label><input type="date" class="form-control" name="fechaCierre" th:value="${vacante.fechaCierre}"></div></div>
+                          </div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary">Guardar cambios</button></div>
+                        </form>
+                      </div></div>
+                    </div>
                   </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(vacantes)}">
