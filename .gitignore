@@ -39,3 +39,6 @@ src/main/resources/application-dev.yml
 # Archivos locales sensibles
 .env
 .env.*
+
+# Currículums cargados durante la ejecución (documentos personales y de prueba)
+/uploads/cvs/
