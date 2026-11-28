@@ -389,9 +389,7 @@
                 <label class="form-label text-muted small fw-bold"
                   >Contraseña</label
                 >
-                <a href="#" class="text-primary text-decoration-none small"
-                  >¿Olvidaste tu contraseña?</a
-                >
+                <span class="text-muted small">¿Problemas para ingresar? Contacta al administrador.</span>
               </div>
               <div class="input-group">
                 <span class="input-group-text bg-light border-end-0"
@@ -450,12 +448,7 @@
           </form>
 
           <div class="text-center mt-4">
-            <a href="#" class="text-muted text-decoration-none small"
-              >¿No tienes cuenta?
-              <span class="text-primary"
-                >Regístrate gratis como candidato</span
-              ></a
-            >
+            <a th:href="@{/registro}" class="text-muted text-decoration-none small">¿No tienes cuenta? <span class="text-primary">Regístrate gratis como candidato</span></a>
           </div>
         </div>
       </div>
