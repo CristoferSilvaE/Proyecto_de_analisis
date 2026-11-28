@@ -3,6 +3,7 @@ package com.canvia.ats_gestion_talento.controller;
 import com.canvia.ats_gestion_talento.dto.PostulacionRequestDto;
 import com.canvia.ats_gestion_talento.entity.CurriculumVitae;
 import com.canvia.ats_gestion_talento.service.NotificacionService;
+import com.canvia.ats_gestion_talento.service.EntrevistaService;
 import com.canvia.ats_gestion_talento.service.PostulacionService;
 import com.canvia.ats_gestion_talento.service.VacanteService;
 import jakarta.validation.Valid;
@@ -31,6 +32,7 @@ public class PortalCandidatoController {
     private final VacanteService vacanteService;
     private final PostulacionService postulacionService;
     private final NotificacionService notificacionService;
+    private final EntrevistaService entrevistaService;
 
     @GetMapping("/vacantes")
     public String listarVacantesPublicas(@RequestParam(required = false) String q,

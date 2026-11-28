@@ -39,6 +39,7 @@ public class EntrevistaController {
             Map.entry("entrevistaNoEncontrada", "La entrevista seleccionada no existe."),
             Map.entry("entrevistaFinalizada", "La entrevista ya fue realizada o cancelada."),
             Map.entry("reclutadorNoEncontrado", "No se encontró al reclutador responsable."),
+            Map.entry("vacanteNoPropia", "No tienes permiso para gestionar esta vacante o entrevista."),
             Map.entry("resultadoInvalido", "El resultado debe ser SELECCIONADO, NO_SELECCIONADO o PENDIENTE."));
 
     private final EntrevistaService entrevistaService;
@@ -71,9 +72,9 @@ public class EntrevistaController {
                               @RequestParam(required = false)
                               @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaHora,
                               @RequestParam(required = false) String enlaceReunion,
-                              RedirectAttributes redirect) {
+                              RedirectAttributes redirect, Principal principal) {
         return ejecutar(redirect, "Entrevista reprogramada. Se registró la notificación al candidato.",
-                () -> entrevistaService.reprogramar(id, fechaHora, enlaceReunion));
+                () -> entrevistaService.reprogramar(id, fechaHora, enlaceReunion, principal.getName()));
     }
 
     @PostMapping("/{id}/realizada")
@@ -81,15 +82,15 @@ public class EntrevistaController {
                                   @RequestParam(required = false) String observaciones,
                                   RedirectAttributes redirect) {
         return ejecutar(redirect, "Entrevista marcada como realizada.",
-                () -> entrevistaService.marcarRealizada(id, observaciones));
+                () -> entrevistaService.marcarRealizada(id, observaciones, principal.getName()));
     }
 
     @PostMapping("/{id}/cancelar")
     public String cancelar(@PathVariable Integer id,
                            @RequestParam(required = false) String motivo,
-                           RedirectAttributes redirect) {
+                           RedirectAttributes redirect, Principal principal) {
         return ejecutar(redirect, "Entrevista cancelada.",
-                () -> entrevistaService.cancelar(id, motivo));
+                () -> entrevistaService.cancelar(id, motivo, principal.getName()));
     }
 
     @PostMapping("/resultado")
