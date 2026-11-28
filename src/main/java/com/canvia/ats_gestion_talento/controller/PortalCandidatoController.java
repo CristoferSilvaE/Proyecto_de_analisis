@@ -59,9 +59,8 @@ public class PortalCandidatoController {
     }
 
     @GetMapping("/notificaciones")
-    public String verNotificaciones(Model model, Principal principal) {
-        model.addAttribute("notificaciones", notificacionService.listarPorCorreo(principal.getName()));
-        return "candidato/notificaciones";
+    public String verNotificaciones() {
+        return "redirect:/candidato/vacantes";
     }
 
     @PostMapping("/postular")
