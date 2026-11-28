@@ -291,10 +291,10 @@
                                     </span>
                                 </td>
                                 <td class="text-end pe-4">
-                                    <button class="action-btn me-1" title="Ver Perfil Completo"><i
-                                            class="bi bi-eye"></i> Perfil</button>
-                                    <button class="action-btn text-primary" title="Ver CV"><i
-                                            class="bi bi-file-earmark-pdf"></i></button>
+                                    <button type="button" class="action-btn me-1" data-bs-toggle="modal" th:data-bs-target="'#perfilCandidato' + ${candidato.idUsuario}"><i class="bi bi-eye"></i> Perfil</button>
+                                    <a th:if="${cvPorCandidato[candidato.idUsuario] != null}" class="action-btn text-primary" title="Ver CV" target="_blank" th:href="@{/reclutador/cv/{id}(id=${cvPorCandidato[candidato.idUsuario].idCurriculum})}"><i class="bi bi-file-earmark-pdf"></i></a>
+                                    <span th:if="${cvPorCandidato[candidato.idUsuario] == null}" class="text-muted small">Sin CV</span>
+                                    <div class="modal fade text-start" th:id="'perfilCandidato' + ${candidato.idUsuario}" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Perfil del candidato</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p class="mb-1"><strong>Nombre:</strong> <span th:text="${candidato.nombres + ' ' + candidato.apellidos}"></span></p><p class="mb-1"><strong>Correo:</strong> <span th:text="${candidato.correo}"></span></p><p class="mb-1"><strong>Estado:</strong> <span th:text="${candidato.estado}"></span></p><p class="mb-0"><strong>CV:</strong> <span th:text="${cvPorCandidato[candidato.idUsuario] != null ? cvPorCandidato[candidato.idUsuario].nombreArchivo : 'No registrado'}"></span></p></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div></div></div></div>
                                 </td>
                             </tr>
 

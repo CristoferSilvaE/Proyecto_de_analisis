@@ -3,6 +3,11 @@ package com.canvia.ats_gestion_talento.controller;
 import com.canvia.ats_gestion_talento.dto.VacanteDto;
 import com.canvia.ats_gestion_talento.dto.VacanteEdicionDto;
 import com.canvia.ats_gestion_talento.entity.CurriculumVitae;
+import com.canvia.ats_gestion_talento.entity.Postulacion;
+import com.canvia.ats_gestion_talento.entity.DetalleEvaluacion;
+import com.canvia.ats_gestion_talento.entity.EvaluacionPreseleccion;
+import java.util.Map;
+import java.util.Optional;
 import com.canvia.ats_gestion_talento.entity.Vacante;
 import com.canvia.ats_gestion_talento.service.EntrevistaService;
 import com.canvia.ats_gestion_talento.service.PostulacionService;
@@ -56,6 +61,18 @@ public class PanelReclutadorController {
     public String verEscanerAtsGlobal(Model model) {
         model.addAttribute("postulaciones", postulacionService.listarPendientesAts());
         return "reclutador/escaner";
+    }
+
+    @GetMapping("/escaner/{idPostulacion}")
+    public String verDetalleEvaluacion(@PathVariable Integer idPostulacion, Model model, RedirectAttributes redirect) {
+        Optional<EvaluacionPreseleccion> evaluacion = preseleccionService.buscarPorPostulacion(idPostulacion);
+        if (evaluacion.isEmpty()) {
+            redirect.addFlashAttribute("error", "La postulación todavía no tiene evaluación ATS.");
+            return "redirect:/reclutador/escaner";
+        }
+        model.addAttribute("evaluacion", evaluacion.get());
+        model.addAttribute("detalles", preseleccionService.listarDetalles(evaluacion.get().getIdEvaluacion()));
+        return "reclutador/detalle-evaluacion";
     }
 
     @PostMapping("/evaluar/{idPostulacion}")
@@ -145,7 +162,14 @@ public class PanelReclutadorController {
 
     @GetMapping("/candidatos")
     public String verBaseCandidatos(Model model) {
-        model.addAttribute("candidatos", usuarioService.listarPorRol("CANDIDATO"));
+        List<com.canvia.ats_gestion_talento.entity.Usuario> candidatos = usuarioService.listarPorRol("CANDIDATO");
+        Map<Integer, CurriculumVitae> cvPorCandidato = new java.util.HashMap<>();
+        for (var candidato : candidatos) {
+            postulacionService.listarCvCandidato(candidato.getIdUsuario()).stream().findFirst()
+                .ifPresent(cv -> cvPorCandidato.put(candidato.getIdUsuario(), cv));
+        }
+        model.addAttribute("candidatos", candidatos);
+        model.addAttribute("cvPorCandidato", cvPorCandidato);
         return "reclutador/candidatos";
     }
 

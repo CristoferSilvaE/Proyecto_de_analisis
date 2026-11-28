@@ -53,7 +53,7 @@ public class PostulacionService {
     }
 
     public List<Postulacion> listarPendientesAts() {
-        return postulacionDAO.findByEstadoNombreIn(List.of("RECIBIDA"));
+        return postulacionDAO.findByEstadoNombreIn(List.of("RECIBIDA", "PRESELECCIONADO", "DESCARTADO", "EN_ENTREVISTA", "SELECCIONADO", "NO_SELECCIONADO"));
     }
 
     public Set<Integer> idsVacantesPostuladas(String correoCandidato) {
