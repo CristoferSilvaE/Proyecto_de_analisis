@@ -135,13 +135,17 @@ public class PanelReclutadorController {
     }
 
     @PostMapping("/vacantes/{id}/estado")
-    public String cambiarEstadoVacante(@PathVariable Integer id, @RequestParam String estado,
+    public String cambiarEstadoVacante(@PathVariable("id") Integer id,
+                                       @RequestParam(name = "estado") String estado,
                                        Principal principal, RedirectAttributes redirect) {
         try {
             vacanteService.cambiarEstado(id, estado, principal.getName());
             redirect.addFlashAttribute("exito", "Estado de la vacante actualizado.");
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
+        } catch (Exception e) {
+            log.error("No se pudo cambiar el estado de la vacante id={}", id, e);
+            redirect.addFlashAttribute("error", "No se pudo actualizar el estado de la vacante. Inténtalo nuevamente.");
         }
         return "redirect:/reclutador/vacantes";
     }
