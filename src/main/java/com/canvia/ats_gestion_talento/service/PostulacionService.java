@@ -38,6 +38,7 @@ public class PostulacionService {
     private final VacanteDAO vacanteDAO;
     private final EstadoPostulacionDAO estadoDAO;
     private final CurriculumVitaeDAO curriculumDAO;
+    private final NotificacionService notificacionService;
 
     public List<Postulacion> listarPorCandidato(String correoCandidato) {
         Usuario candidato = buscarCandidato(correoCandidato);
@@ -94,6 +95,16 @@ public class PostulacionService {
         postulacion.setCurriculum(cv);
         postulacion.setEstado(estadoInicial);
         postulacionDAO.save(postulacion);
+        Usuario reclutador = vacante.getReclutador();
+        if (reclutador != null) {
+            String asunto = "Nueva postulación recibida - " + vacante.getTitulo();
+            if (asunto.length() > 150) asunto = asunto.substring(0, 150);
+            String mensaje = "El candidato " + candidato.getNombres() + " " + candidato.getApellidos()
+                + " registró una postulación para la vacante \"" + vacante.getTitulo()
+                + "\". Revisa el pipeline para consultar su CV y continuar con la evaluación.";
+            notificacionService.registrarNotificacionSistema(reclutador, postulacion,
+                "POSTULACION", asunto, mensaje);
+        }
         log.info("Postulación registrada para candidato {} y vacante {}", candidato.getIdUsuario(), vacante.getIdVacante());
     }
 
