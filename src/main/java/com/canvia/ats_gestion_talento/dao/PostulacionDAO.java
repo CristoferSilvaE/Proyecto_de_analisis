@@ -44,6 +44,13 @@ public class PostulacionDAO extends BaseDAO<Postulacion> {
             Postulacion.class).setParameter("estados", estados).getResultList();
     }
 
+    public boolean existsCvForReclutador(Integer idCv, String correoReclutador) {
+        Long total = entityManager.createQuery(
+            "SELECT COUNT(p) FROM Postulacion p WHERE p.curriculum.idCurriculum = :cv AND LOWER(p.vacante.reclutador.correo) = LOWER(:correo)",
+            Long.class).setParameter("cv", idCv).setParameter("correo", correoReclutador).getSingleResult();
+        return total > 0;
+    }
+
     public long countByEstadoNombre(String estado) {
         return entityManager.createQuery(
             "SELECT COUNT(p) FROM Postulacion p WHERE p.estado.nombre = :estado", Long.class)

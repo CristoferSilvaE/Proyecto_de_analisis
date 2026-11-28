@@ -112,9 +112,13 @@ public class PostulacionService {
         return cv;
     }
 
-    public CurriculumVitae obtenerCvParaReclutador(Integer idCv) {
-        return curriculumDAO.findById(idCv)
+    public CurriculumVitae obtenerCvParaReclutador(Integer idCv, String correoReclutador) {
+        CurriculumVitae cv = curriculumDAO.findById(idCv)
             .orElseThrow(() -> new IllegalArgumentException("CV no encontrado."));
+        if (!postulacionDAO.existsCvForReclutador(idCv, correoReclutador)) {
+            throw new IllegalArgumentException("No tienes permiso para acceder a este CV.");
+        }
+        return cv;
     }
 
     public List<CurriculumVitae> listarCvCandidato(Integer idCandidato) {

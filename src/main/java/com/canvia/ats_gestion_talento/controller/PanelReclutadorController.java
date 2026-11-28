@@ -174,8 +174,8 @@ public class PanelReclutadorController {
     }
 
     @GetMapping("/cv/{id}")
-    public ResponseEntity<InputStreamResource> descargarCv(@PathVariable Integer id) throws IOException {
-        CurriculumVitae cv = postulacionService.obtenerCvParaReclutador(id);
+    public ResponseEntity<InputStreamResource> descargarCv(@PathVariable Integer id, Principal principal) throws IOException {
+        CurriculumVitae cv = postulacionService.obtenerCvParaReclutador(id, principal.getName());
         Path archivo = Path.of(cv.getArchivoUrl()).toAbsolutePath().normalize();
         if (!Files.isRegularFile(archivo)) return ResponseEntity.notFound().build();
         return ResponseEntity.ok()
