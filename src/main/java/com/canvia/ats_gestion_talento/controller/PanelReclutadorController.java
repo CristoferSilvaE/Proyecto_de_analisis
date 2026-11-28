@@ -52,19 +52,20 @@ public class PanelReclutadorController {
   }
 
   @PostMapping("/evaluar/{idPostulacion}")
-  public String ejecutarATS(@PathVariable Integer idPostulacion) {
+  public String ejecutarATS(@PathVariable Integer idPostulacion, Principal principal) {
+
+    if (principal == null) {
+      return "redirect:/login";
+    }
 
     try {
-      Integer idReclutador = 2;
-
-      preseleccionService.evaluarCandidatoAutomatizado(idPostulacion, idReclutador);
-
+      preseleccionService.evaluarCandidatoAutomatizado(idPostulacion, principal.getName());
       return "redirect:/reclutador/escaner?exito=evaluacionCompletada";
-
+    } catch (IllegalArgumentException e) {
+      log.warn("Evaluación ATS rechazada: {}", e.getMessage());
+      return "redirect:/reclutador/escaner?error=" + e.getMessage();
     } catch (Exception e) {
-
       log.error("Fallo ATS", e);
-
       return "redirect:/reclutador/escaner?error=falloATS";
     }
   }

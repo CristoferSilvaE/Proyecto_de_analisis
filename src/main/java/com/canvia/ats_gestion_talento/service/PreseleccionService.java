@@ -1,106 +1,130 @@
 package com.canvia.ats_gestion_talento.service;
 
-import com.canvia.ats_gestion_talento.entity.*;
-import com.canvia.ats_gestion_talento.dao.*;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.canvia.ats_gestion_talento.dao.CriterioVacanteDAO;
+import com.canvia.ats_gestion_talento.dao.DetalleEvaluacionDAO;
+import com.canvia.ats_gestion_talento.dao.EvaluacionPreseleccionDAO;
+import com.canvia.ats_gestion_talento.dao.PostulacionDAO;
+import com.canvia.ats_gestion_talento.dao.UsuarioDAO;
+import com.canvia.ats_gestion_talento.entity.CriterioVacante;
+import com.canvia.ats_gestion_talento.entity.DetalleEvaluacion;
+import com.canvia.ats_gestion_talento.entity.EvaluacionPreseleccion;
+import com.canvia.ats_gestion_talento.entity.Postulacion;
+import com.canvia.ats_gestion_talento.entity.Usuario;
+import java.math.BigDecimal;
+import java.text.Normalizer;
+import java.util.List;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class PreseleccionService {
 
-    private final PostulacionDAO postulacionRepository;
-    private final CriterioVacanteDAO criterioRepository;
-    private final EvaluacionPreseleccionDAO evaluacionRepository;
-    private final DetalleEvaluacionDAO detalleRepository;
-    private final EstadoPostulacionDAO estadoRepository;
-    private final HistorialEstadoPostulacionDAO historialRepository;
-    
-    private final PdfService pdfService;
+    private static final BigDecimal PUNTAJE_MINIMO = new BigDecimal("50.00");
 
-    @Transactional // Garantiza que si algo falla, no se guarde información a medias
-    public EvaluacionPreseleccion evaluarCandidatoAutomatizado(Integer idPostulacion, Integer idReclutador) {
-        
-        Optional<Postulacion> postulacionOpt = postulacionRepository.findById(idPostulacion);
-        if (postulacionOpt.isEmpty()) {
-            throw new IllegalArgumentException("Postulación no encontrada.");
+    private final PostulacionDAO postulacionDAO;
+    private final CriterioVacanteDAO criterioDAO;
+    private final EvaluacionPreseleccionDAO evaluacionDAO;
+    private final DetalleEvaluacionDAO detalleDAO;
+    private final UsuarioDAO usuarioDAO;
+    private final PdfService pdfService;
+    private final HistorialService historialService;
+
+    @Transactional
+    public EvaluacionPreseleccion evaluarCandidatoAutomatizado(Integer idPostulacion, String correoReclutador) {
+        Postulacion postulacion = postulacionDAO.findById(idPostulacion)
+                .orElseThrow(() -> new IllegalArgumentException("postulacionNoEncontrada"));
+
+        Usuario reclutador = usuarioDAO.findByCorreo(correoReclutador)
+                .filter(usuario -> "RECLUTADOR".equalsIgnoreCase(usuario.getRol()))
+                .filter(usuario -> "ACTIVO".equalsIgnoreCase(usuario.getEstado()))
+                .orElseThrow(() -> new IllegalArgumentException("reclutadorNoEncontrado"));
+
+        if (!"RECIBIDA".equalsIgnoreCase(postulacion.getEstado().getNombre())
+                || evaluacionDAO.findByPostulacionIdPostulacion(idPostulacion).isPresent()) {
+            throw new IllegalArgumentException("postulacionYaEvaluada");
         }
-        
-        Postulacion postulacion = postulacionOpt.get();
-        Vacante vacante = postulacion.getVacante();
-        
-        // 1. Extraer el texto del CV del candidato
-        // Nota: Asumimos que 'archivoUrl' tiene la ruta local. Si usas la nube, esto se ajusta.
+
+        List<CriterioVacante> criterios = criterioDAO.findByVacanteIdVacante(
+                postulacion.getVacante().getIdVacante());
+        if (criterios.isEmpty()) {
+            throw new IllegalStateException("La vacante no tiene criterios ATS configurados.");
+        }
+
         String textoCv = pdfService.extraerTextoDePdf(postulacion.getCurriculum().getArchivoUrl());
-        
-        // 2. Obtener los criterios que exige la vacante
-        List<CriterioVacante> criterios = criterioRepository.findByVacanteIdVacante(vacante.getIdVacante());
-        
-        // 3. Crear la cabecera de la evaluación
+        if (textoCv == null || textoCv.isBlank()) {
+            throw new IllegalArgumentException("cvNoLegible");
+        }
+        String cvNormalizado = normalizarTexto(textoCv);
+
         EvaluacionPreseleccion evaluacion = new EvaluacionPreseleccion();
         evaluacion.setPostulacion(postulacion);
-        
-        // Simulamos obtener el reclutador (idealmente viene del usuario autenticado)
-        Usuario reclutador = new Usuario(); 
-        reclutador.setIdUsuario(idReclutador);
         evaluacion.setReclutador(reclutador);
-        
-        evaluacion = evaluacionRepository.save(evaluacion);
-        
-        // 4. Evaluar criterio por criterio leyendo el PDF
+        evaluacion.setResultado("PENDIENTE");
+        evaluacion = evaluacionDAO.save(evaluacion);
+
         BigDecimal puntajeTotal = BigDecimal.ZERO;
         boolean cumpleTodosObligatorios = true;
 
         for (CriterioVacante criterio : criterios) {
-            boolean cumple = textoCv.contains(criterio.getNombre().toLowerCase());
-            
-            if (criterio.getObligatorio() && !cumple) {
+            String criterioNormalizado = normalizarTexto(criterio.getNombre());
+            boolean cumple = !criterioNormalizado.isBlank()
+                    && (" " + cvNormalizado + " ").contains(" " + criterioNormalizado + " ");
+
+            if (Boolean.TRUE.equals(criterio.getObligatorio()) && !cumple) {
                 cumpleTodosObligatorios = false;
             }
 
-            BigDecimal puntajeObtenido = cumple ? criterio.getPeso() : BigDecimal.ZERO;
-            puntajeTotal = puntajeTotal.add(puntajeObtenido);
+            BigDecimal puntaje = cumple && criterio.getPeso() != null
+                    ? criterio.getPeso() : BigDecimal.ZERO;
+            puntajeTotal = puntajeTotal.add(puntaje);
 
             DetalleEvaluacion detalle = new DetalleEvaluacion();
             detalle.setEvaluacion(evaluacion);
             detalle.setCriterio(criterio);
             detalle.setCumple(cumple);
-            detalle.setPuntaje(puntajeObtenido);
-            detalle.setObservacion(cumple ? "Palabra clave encontrada en CV" : "Palabra clave NO encontrada");
-            
-            detalleRepository.save(detalle);
+            detalle.setPuntaje(puntaje);
+            detalle.setObservacion(cumple
+                    ? "Criterio encontrado en el texto del CV."
+                    : "No se encontró el criterio en el texto del CV.");
+            detalleDAO.save(detalle);
         }
 
-        // 5. Determinar Veredicto
+        String veredicto = cumpleTodosObligatorios
+                && puntajeTotal.compareTo(PUNTAJE_MINIMO) >= 0
+                ? "PRESELECCIONADO"
+                : "DESCARTADO";
+
         evaluacion.setPuntajeTotal(puntajeTotal);
-        String veredicto = (cumpleTodosObligatorios && puntajeTotal.compareTo(new BigDecimal("50.0")) >= 0) 
-                           ? "PRESELECCIONADO" : "DESCARTADO";
         evaluacion.setResultado(veredicto);
-        
-        // 6. Actualizar el estado de la postulación
-        EstadoPostulacion nuevoEstado = estadoRepository.findByNombre(veredicto)
-                .orElseThrow(() -> new RuntimeException("Estado no configurado en BD"));
-        
-        postulacion.setEstado(nuevoEstado);
-        postulacionRepository.save(postulacion);
+        evaluacion.setObservaciones(
+                "Evaluación automatizada por coincidencia de criterios configurados en la vacante.");
+        evaluacion = evaluacionDAO.save(evaluacion);
 
-        // 7. Guardar trazabilidad (Historial)
-        HistorialEstadoPostulacion historial = new HistorialEstadoPostulacion();
-        historial.setPostulacion(postulacion);
-        historial.setEstado(nuevoEstado);
-        historial.setUsuarioCambio(reclutador);
-        historial.setObservacion("Evaluación automática completada. Puntaje: " + puntajeTotal);
-        historialRepository.save(historial);
+        historialService.cambiarEstado(
+                postulacion,
+                veredicto,
+                reclutador,
+                "Evaluación ATS completada. Puntaje: " + puntajeTotal + "/100.");
 
-        log.info("Evaluación automática completada para postulación {}. Resultado: {}", idPostulacion, veredicto);
-        
-        return evaluacionRepository.save(evaluacion);
+        log.info("Evaluación ATS {} para postulación {}. Resultado: {}, puntaje: {}",
+                evaluacion.getIdEvaluacion(), idPostulacion, veredicto, puntajeTotal);
+        return evaluacion;
+    }
+
+    private String normalizarTexto(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        String sinAcentos = Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        return sinAcentos.toLowerCase(Locale.ROOT)
+                .replaceAll("[^\\p{L}\\p{N}+#.]+", " ")
+                .trim()
+                .replaceAll("\\s+", " ");
     }
 }
