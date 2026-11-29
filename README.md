@@ -37,7 +37,7 @@ Debe mostrar Java 21.
 Clona el repositorio:
 
 ```bash
-git clone https://github.com/DiegoVCH01/Proyecto_de_analisis.git
+git git clone https://github.com/CristoferSilvaE/Proyecto_de_analisis.git
 cd Proyecto_de_analisis
 ```
 
