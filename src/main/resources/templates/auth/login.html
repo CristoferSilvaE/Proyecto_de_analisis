@@ -21,7 +21,7 @@
         background-color: #f8f9fa;
       }
       .login-container {
-        min-height: 100vh;
+        min-height: 100vh; padding: 1rem 0;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -32,7 +32,7 @@
         border-radius: 12px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         overflow: hidden;
-        max-width: 1000px;
+        max-width: 960px;
         width: 100%;
         margin: 2rem;
       }
@@ -53,7 +53,7 @@
       .info-panel p {
         color: #a0aec0;
         font-size: 0.95rem;
-        margin-bottom: 2rem;
+        margin-bottom: 1.25rem;
       }
       .feature-item {
         display: flex;
@@ -83,7 +83,7 @@
       }
       /* Panel Derecho de Login */
       .form-panel {
-        padding: 3rem 4rem;
+        padding: 2rem 2.5rem;
         width: 55%;
       }
       .nav-tabs {
@@ -457,26 +457,8 @@
               Ingresar a Canvia ATS <i class="bi bi-arrow-right ms-2"></i>
             </button>
 
-            <div class="text-center mb-4 position-relative">
-              <hr class="text-muted opacity-25" />
-              <span
-                class="bg-white px-3 text-muted small position-absolute top-50 start-50 translate-middle"
-                >O CONTINÚA MEDIANTE</span
-              >
-            </div>
-
-            <div class="row gx-3">
-              <div class="col-6">
-                <button type="button" class="social-btn" disabled title="Integración no habilitada en esta versión">
-                  <i class="bi bi-google text-danger me-2"></i>Google Workspace
-                </button>
-              </div>
-              <div class="col-6">
-                <button type="button" class="social-btn">
-                  <i class="bi bi-linkedin text-primary me-2"></i>LinkedIn
-                  Talent
-                </button>
-              </div>
+            <div class="text-center text-muted small mb-2">
+              <i class="bi bi-shield-lock me-1"></i>Acceso seguro mediante tu cuenta Canvia ATS
             </div>
           </form>
 
