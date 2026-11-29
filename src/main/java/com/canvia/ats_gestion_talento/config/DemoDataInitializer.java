@@ -67,6 +67,7 @@ public class DemoDataInitializer implements CommandLineRunner {
             vacante.setModalidad(vacantes.size() % 2 == 0 ? "Remoto" : "Híbrido");
             vacante.setEstado("PUBLICADA");
             vacante.setFechaPublicacion(java.time.LocalDate.now());
+            vacante.setFechaCierre(java.time.LocalDate.now().plusDays(vacantes.size() % 2 == 0 ? 5 : 30));
             entityManager.persist(vacante);
             entityManager.flush();
             crearCriterios(vacante, datos[2]);
