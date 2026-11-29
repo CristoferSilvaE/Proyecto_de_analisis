@@ -38,8 +38,28 @@ public class PortalCandidatoController {
     public String listarVacantesPublicas(@RequestParam(required = false) String q,
                                          @RequestParam(required = false) String area,
                                          @RequestParam(required = false) String modalidad,
+                                         @RequestParam(required = false) String filtro,
+                                         @RequestParam(required = false, defaultValue = "recientes") String orden,
                                          Principal principal, Model model) {
-        model.addAttribute("vacantes", vacanteService.buscarPublicadas(q, area, modalidad));
+        java.util.List<com.canvia.ats_gestion_talento.entity.Vacante> vacantes =
+            new java.util.ArrayList<>(vacanteService.buscarPublicadas(q, area, modalidad));
+        if ("urgentes".equalsIgnoreCase(filtro)) {
+            java.time.LocalDate limite = java.time.LocalDate.now().plusDays(7);
+            vacantes.removeIf(v -> v.getFechaCierre() == null || v.getFechaCierre().isBefore(java.time.LocalDate.now())
+                    || v.getFechaCierre().isAfter(limite));
+        }
+        if ("cierre".equalsIgnoreCase(orden)) {
+            vacantes.sort(java.util.Comparator.comparing(
+                com.canvia.ats_gestion_talento.entity.Vacante::getFechaCierre,
+                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())));
+        } else {
+            vacantes.sort(java.util.Comparator.comparing(
+                com.canvia.ats_gestion_talento.entity.Vacante::getFechaPublicacion,
+                java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())));
+        }
+        model.addAttribute("vacantes", vacantes);
+        model.addAttribute("filtroRapido", filtro == null ? "todas" : filtro);
+        model.addAttribute("orden", orden);
         model.addAttribute("postulacionDto", new PostulacionRequestDto());
         model.addAttribute("q", q);
         model.addAttribute("areaFiltro", area);
