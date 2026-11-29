@@ -1,0 +1,127 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<body>
+<th:block th:fragment="campanita">
+    <style>
+        .notification-dropdown { position: relative; z-index: 1090; }
+        .notification-menu { position: absolute; z-index: 1095 !important; }
+        .notification-toggle {
+            width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid #e2e8f0; border-radius: 12px; color: #334155; background: #fff;
+            position: relative; transition: .18s ease;
+        }
+        .notification-toggle:hover, .notification-toggle:focus {
+            color: #2563eb; border-color: #bfdbfe; background: #eff6ff;
+        }
+        .notification-toggle > i { font-size: 1.15rem; }
+        .notification-count {
+            position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px;
+            padding: 0 5px; border-radius: 999px; display: inline-flex; align-items: center;
+            justify-content: center; color: #fff; background: #dc3545; border: 2px solid #fff;
+            font-size: .65rem; font-weight: 800; line-height: 1;
+        }
+        .notification-menu {
+            width: min(390px, calc(100vw - 2rem)); border: 1px solid #e8edf4;
+            border-radius: 16px; overflow: hidden; margin-top: .65rem !important;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, .16);
+        }
+        .notification-menu-header, .notification-menu-footer { padding: .9rem 1rem; background: #fff; }
+        .notification-menu-header { border-bottom: 1px solid #edf1f6; }
+        .notification-menu-footer { border-top: 1px solid #edf1f6; }
+        .notification-list { max-height: 390px; overflow-y: auto; background: #fff; }
+        .notification-entry {
+            display: flex; align-items: flex-start; gap: .75rem; padding: .9rem 1rem;
+            white-space: normal; border-bottom: 1px solid #f1f4f8; color: #172033;
+        }
+        .notification-entry:hover { background: #f8fbff; color: #172033; }
+        .notification-entry:last-child { border-bottom: 0; }
+        .notification-icon {
+            flex: 0 0 36px; width: 36px; height: 36px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            color: #2563eb; background: #eff6ff; font-size: 1rem;
+        }
+        .notification-title { font-size: .84rem; font-weight: 700; line-height: 1.35; }
+        .notification-message {
+            color: #64748b; font-size: .76rem; line-height: 1.4; margin-top: .2rem;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .notification-meta { color: #94a3b8; font-size: .68rem; margin-top: .35rem; }
+        .notification-empty { padding: 2rem 1rem; text-align: center; color: #64748b; }
+    </style>
+
+    <div class="dropdown notification-dropdown">
+        <button type="button" class="notification-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                aria-expanded="false" aria-label="Abrir notificaciones" title="Notificaciones">
+            <i class="bi bi-bell"></i>
+            <span class="notification-count"
+                  th:if="${cantidadNotificaciones != null and cantidadNotificaciones > 0}"
+                  th:text="${cantidadNotificaciones > 99 ? '99+' : cantidadNotificaciones}">1</span>
+        </button>
+
+        <div class="dropdown-menu dropdown-menu-end notification-menu p-0">
+            <div class="notification-menu-header d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="fw-bold">Notificaciones</div>
+                    <div class="small text-muted">Actividad reciente de tu cuenta</div>
+                </div>
+                <span class="badge rounded-pill bg-primary-subtle text-primary"
+                      th:text="${cantidadNotificaciones != null ? cantidadNotificaciones + ' avisos' : '0 avisos'}">0 avisos</span>
+            </div>
+
+            <div class="notification-list"
+                 th:if="${notificacionesRecientes != null and !#lists.isEmpty(notificacionesRecientes)}">
+                <a th:each="n : ${notificacionesRecientes}"
+                   th:if="${usuarioActual != null and usuarioActual.rol == 'CANDIDATO'}"
+                   th:href="@{/candidato/mis-postulaciones}"
+                   class="dropdown-item notification-entry">
+                    <span class="notification-icon">
+                        <i th:class="${n.tipo == 'ENTREVISTA' ? 'bi bi-calendar-event' : (n.tipo == 'RESULTADO' ? 'bi bi-trophy' : (n.tipo == 'ATS' ? 'bi bi-cpu' : 'bi bi-info-circle'))}"></i>
+                    </span>
+                    <span class="flex-grow-1 min-w-0">
+                        <span class="notification-title d-block" th:text="${n.asunto}">Asunto</span>
+                        <span class="notification-message" th:text="${n.mensaje}">Mensaje</span>
+                        <span class="notification-meta d-block">
+                            <span th:text="${#temporals.format(n.fechaEnvio, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                            <span> · </span>
+                            <span th:text="${n.canal == 'CORREO' ? 'Correo y portal' : 'Portal'}">Portal</span>
+                        </span>
+                    </span>
+                </a>
+
+                <a th:each="n : ${notificacionesRecientes}"
+                   th:if="${usuarioActual != null and usuarioActual.rol == 'RECLUTADOR'}"
+                   th:href="@{/reclutador/vacantes}"
+                   class="dropdown-item notification-entry">
+                    <span class="notification-icon">
+                        <i th:class="${n.tipo == 'POSTULACION' ? 'bi bi-person-plus' : 'bi bi-info-circle'}"></i>
+                    </span>
+                    <span class="flex-grow-1 min-w-0">
+                        <span class="notification-title d-block" th:text="${n.asunto}">Asunto</span>
+                        <span class="notification-message" th:text="${n.mensaje}">Mensaje</span>
+                        <span class="notification-meta d-block">
+                            <span th:text="${#temporals.format(n.fechaEnvio, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                            <span> · Portal</span>
+                        </span>
+                    </span>
+                </a>
+            </div>
+
+            <div class="notification-empty"
+                 th:if="${notificacionesRecientes == null or #lists.isEmpty(notificacionesRecientes)}">
+                <i class="bi bi-bell-slash fs-3 d-block mb-2"></i>
+                <div class="fw-semibold text-dark small">No tienes notificaciones</div>
+                <div class="small mt-1">Aquí aparecerán las actualizaciones de tu actividad.</div>
+            </div>
+
+            <div class="notification-menu-footer d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Canvia ATS</span>
+                <a th:if="${usuarioActual != null and usuarioActual.rol == 'CANDIDATO'}"
+                   th:href="@{/candidato/mis-postulaciones}" class="small fw-bold text-decoration-none">Ver postulaciones <i class="bi bi-arrow-right"></i></a>
+                <a th:if="${usuarioActual != null and usuarioActual.rol == 'RECLUTADOR'}"
+                   th:href="@{/reclutador/vacantes}" class="small fw-bold text-decoration-none">Ver vacantes <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

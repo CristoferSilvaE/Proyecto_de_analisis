@@ -47,7 +47,7 @@ public class ResultadoSeleccionService {
     }
 
     @Transactional
-    public ResultadoSeleccion registrar(ResultadoSeleccionDto dto, Integer idReclutador) {
+    public ResultadoSeleccion registrar(ResultadoSeleccionDto dto, String correoReclutador) {
         String resultado = dto.getResultado() == null ? "" : dto.getResultado().trim().toUpperCase();
         if (!RESULTADOS.contains(resultado)) {
             throw new IllegalArgumentException("resultadoInvalido");
@@ -59,9 +59,14 @@ public class ResultadoSeleccionService {
             throw new IllegalArgumentException("estadoNoPermiteResultado");
         }
 
-        Usuario reclutador = usuarioDAO.findById(idReclutador)
-                .filter(u -> "RECLUTADOR".equals(u.getRol()))
+        Usuario reclutador = usuarioDAO.findByCorreo(correoReclutador)
+                .filter(u -> "RECLUTADOR".equalsIgnoreCase(u.getRol()))
+                .filter(u -> "ACTIVO".equalsIgnoreCase(u.getEstado()))
                 .orElseThrow(() -> new IllegalArgumentException("reclutadorNoEncontrado"));
+        if (postulacion.getVacante().getReclutador() == null
+                || !postulacion.getVacante().getReclutador().getIdUsuario().equals(reclutador.getIdUsuario())) {
+            throw new IllegalArgumentException("vacanteNoPropia");
+        }
 
         // resultado_seleccion es único por postulación: si ya hay uno (PENDIENTE), se actualiza.
         ResultadoSeleccion registro = resultadoDAO.findByPostulacionIdPostulacion(postulacion.getIdPostulacion())

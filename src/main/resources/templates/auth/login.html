@@ -21,7 +21,7 @@
         background-color: #f8f9fa;
       }
       .login-container {
-        min-height: 100vh;
+        min-height: 100vh; padding: 1rem 0;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -32,7 +32,7 @@
         border-radius: 12px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         overflow: hidden;
-        max-width: 1000px;
+        max-width: 960px;
         width: 100%;
         margin: 2rem;
       }
@@ -53,7 +53,7 @@
       .info-panel p {
         color: #a0aec0;
         font-size: 0.95rem;
-        margin-bottom: 2rem;
+        margin-bottom: 1.25rem;
       }
       .feature-item {
         display: flex;
@@ -83,7 +83,7 @@
       }
       /* Panel Derecho de Login */
       .form-panel {
-        padding: 3rem 4rem;
+        padding: 2rem 2.5rem;
         width: 55%;
       }
       .nav-tabs {
@@ -101,6 +101,37 @@
         color: #0f1c2e;
         border-bottom: 2px solid #0f1c2e;
         background: transparent;
+      }
+      .auth-tabs {
+        display:flex; align-items:center; gap:.35rem; padding:.35rem;
+        background:#f1f5f9; border:1px solid #e7edf5; border-radius:12px;
+        margin:0; flex:1; max-width:330px;
+      }
+      .auth-tab {
+        flex:1; display:inline-flex; justify-content:center; align-items:center;
+        min-height:42px; padding:.55rem .8rem; border:1px solid transparent;
+        border-radius:9px; color:#64748b; text-decoration:none; font-size:.9rem;
+        font-weight:700; transition:all .18s ease; white-space:nowrap;
+      }
+      .auth-tab:hover { color:#1d4ed8; background:rgba(255,255,255,.7); }
+      .auth-tab.active {
+        color:#17365d; background:#fff; border-color:#e2e8f0;
+        box-shadow:0 2px 7px rgba(15,23,42,.07);
+      }
+      .btn-login-submit {
+        min-height:50px; border:0; border-radius:10px; font-weight:700;
+        letter-spacing:.01em; background:linear-gradient(135deg,#2878f0,#1559d6);
+        box-shadow:0 7px 16px rgba(37,99,235,.2); transition:all .18s ease;
+      }
+      .btn-login-submit:hover, .btn-login-submit:focus {
+        background:linear-gradient(135deg,#1d6be2,#124fc3);
+        box-shadow:0 9px 20px rgba(37,99,235,.27); transform:translateY(-1px);
+      }
+      .btn-login-submit:active { transform:translateY(0); }
+      @media (max-width: 767.98px) {
+        .login-card { flex-direction:column; margin:1rem; }
+        .info-panel, .form-panel { width:100%; padding:2rem; }
+        .auth-tabs { max-width:none; }
       }
       .role-selector {
         display: flex;
@@ -220,26 +251,28 @@
 
         <!-- Panel Derecho de Formulario -->
         <div class="form-panel">
-          <div class="d-flex justify-content-between align-items-center mb-4">
-            <ul class="nav nav-tabs">
-              <li class="nav-item">
-                <a class="nav-link active" href="#">Iniciar Sesión</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="#">Crear Cuenta</a>
-              </li>
-            </ul>
-            <span
-              class="badge bg-success-subtle text-success border border-success-subtle rounded-pill"
-              ><i class="bi bi-circle-fill small me-1"></i>Sistema
-              Operativo</span
-            >
+          <div class="d-flex justify-content-between align-items-center gap-3 mb-4 flex-wrap">
+            <div class="auth-tabs" role="tablist" aria-label="Acceso a Canvia ATS">
+              <span class="auth-tab active" role="tab" aria-selected="true">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+              </span>
+              <a class="auth-tab" role="tab" aria-selected="false" th:href="@{/registro}">
+                <i class="bi bi-person-plus me-2"></i>Crear cuenta
+              </a>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+              <i class="bi bi-circle-fill small me-1"></i>Sistema operativo
+            </span>
           </div>
 
           <!-- Alerta de Error -->
 
           <div th:if="${param.error}" class="alert alert-danger py-2 small">
             Correo o contraseña incorrectos.
+          </div>
+          <div th:if="${param.rolMismatch}" class="alert alert-warning py-2 small">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            El perfil seleccionado no coincide con el tipo de cuenta de este correo. Selecciona el perfil correcto e inténtalo nuevamente.
           </div>
 
           <div th:if="${param.logout}" class="alert alert-success py-2 small">
@@ -389,9 +422,7 @@
                 <label class="form-label text-muted small fw-bold"
                   >Contraseña</label
                 >
-                <a href="#" class="text-primary text-decoration-none small"
-                  >¿Olvidaste tu contraseña?</a
-                >
+                <span class="text-muted small">¿Problemas para ingresar? Contacta al administrador.</span>
               </div>
               <div class="input-group">
                 <span class="input-group-text bg-light border-end-0"
@@ -422,40 +453,17 @@
               >
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 mb-4">
+            <button type="submit" class="btn btn-primary btn-login-submit w-100 mb-4">
               Ingresar a Canvia ATS <i class="bi bi-arrow-right ms-2"></i>
             </button>
 
-            <div class="text-center mb-4 position-relative">
-              <hr class="text-muted opacity-25" />
-              <span
-                class="bg-white px-3 text-muted small position-absolute top-50 start-50 translate-middle"
-                >O CONTINÚA MEDIANTE</span
-              >
-            </div>
-
-            <div class="row gx-3">
-              <div class="col-6">
-                <button type="button" class="social-btn">
-                  <i class="bi bi-google text-danger me-2"></i>Google Workspace
-                </button>
-              </div>
-              <div class="col-6">
-                <button type="button" class="social-btn">
-                  <i class="bi bi-linkedin text-primary me-2"></i>LinkedIn
-                  Talent
-                </button>
-              </div>
+            <div class="text-center text-muted small mb-2">
+              <i class="bi bi-shield-lock me-1"></i>Acceso seguro mediante tu cuenta Canvia ATS
             </div>
           </form>
 
           <div class="text-center mt-4">
-            <a href="#" class="text-muted text-decoration-none small"
-              >¿No tienes cuenta?
-              <span class="text-primary"
-                >Regístrate gratis como candidato</span
-              ></a
-            >
+            <a th:href="@{/registro}" class="text-muted text-decoration-none small">¿No tienes cuenta? <span class="text-primary">Regístrate gratis como candidato</span></a>
           </div>
         </div>
       </div>

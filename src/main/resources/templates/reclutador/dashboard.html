@@ -23,6 +23,9 @@
 
         /* Sidebar Fijo */
         .sidebar {
+            position: relative;
+            z-index: 1035;
+            overflow: visible;
             width: 260px;
             background-color: #1a2235;
             color: white;
@@ -74,6 +77,8 @@
         }
 
         .sidebar-footer {
+            position: relative;
+            z-index: 1040;
             padding: 1.5rem;
             border-top: 1px solid rgba(255, 255, 255, 0.05);
             display: flex;
@@ -84,19 +89,45 @@
         /* Content Area */
         .main-content {
             flex-grow: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             overflow-y: auto;
+            overflow-x: visible;
+            position: relative;
         }
 
         /* Top Navbar */
         .topbar {
-            background: white;
-            padding: 0.75rem 2rem;
-            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: linear-gradient(110deg, #14243b 0%, #1e3a5f 58%, #1d4ed8 100%);
+            color: #fff;
+            padding: .8rem clamp(1rem, 2vw, 2rem);
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            box-shadow: 0 8px 24px rgba(15,23,42,.16);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1rem;
+            overflow: visible;
+            flex-shrink: 0;
+        }
+        .topbar h5 { color: #fff; }
+        .topbar .text-muted { color: rgba(255,255,255,.72) !important; }
+        .topbar .search-box input {
+            color: #172033;
+            background: #fff;
+            border: 1px solid rgba(255,255,255,.28);
+            border-radius: 9px;
+            min-height: 38px;
+        }
+        .topbar .dropdown-menu { z-index: 1090; }
+        .topbar .btn-light { color: #1e3a5f; background: #fff; border-color: rgba(255,255,255,.7); }
+        @media (max-width: 767.98px) {
+            .topbar { padding: .7rem 1rem; flex-wrap: wrap; }
+            .topbar .search-box input { width: min(62vw, 300px); }
         }
 
         .search-box input {
@@ -203,7 +234,7 @@
 
             <div class="sidebar-menu">
                 <div class="menu-title">Operaciones TI</div>
-                <a th:href="@{/reclutador/dashboard}" class="menu-item"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                <a th:href="@{/reclutador/dashboard}" class="menu-item active"><i class="bi bi-grid-1x2"></i> Dashboard</a>
 
                 <!-- Enlaces preparados para futuros módulos -->
                 <a th:href="@{/reclutador/vacantes}" class="menu-item"><i class="bi bi-briefcase"></i> Vacantes
@@ -216,22 +247,12 @@
 
                 <a th:href="@{/reclutador/entrevistas}" class="menu-item"><i class="bi bi-camera-video"></i> Entrevistas
                     Técnicas</a>
-                <a th:href="@{/reclutador/dashboard}" class="menu-item"><i class="bi bi-sliders"></i> Configuración</a>
+                
             </div>
 
             <div class="sidebar-footer">
-                <div class="d-flex align-items-center">
-                    <div class="avatar ms-0 me-2" style="background:#4f46e5;">MR</div>
-                    <div>
-                        <div class="small fw-bold lh-1">Mariana Rios</div>
-                        <div class="text-start opacity-75" style="font-size:0.7rem;">Sr Tech Recruiter</div>
-                    </div>
-                </div>
-                <!-- Enlace de cerrar sesión (Thymeleaf) de la primera imagen, envolviendo el icono de la segunda -->
-                <a th:href="@{/login}" class="text-start opacity-75">
-                    <i class="bi bi-box-arrow-right fs-5 cursor-pointer"></i>
-                </a>
-            </div>
+            <div th:replace="~{fragments/cuenta-reclutador :: menu}"></div>
+        </div>
         </aside>
 
         <!-- MAIN CONTENT -->
@@ -243,16 +264,21 @@
                     <input type="text" placeholder="Buscar candidatos o vacantes... (Cmd+K)" class="ps-5">
                 </div>
                 <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-light btn-sm fw-bold border"><i class="bi bi-building me-1"></i> Canvia
-                        Cloud</button>
-                    <button class="btn btn-primary btn-sm fw-bold"><i class="bi bi-plus-lg me-1"></i> Crear
-                        Vacante</button>
-                    <i class="bi bi-bell fs-5 text-muted"></i>
+                    <a th:href="@{/reclutador/vacantes}" class="btn btn-primary btn-sm fw-bold"><i class="bi bi-plus-lg me-1"></i> Crear Vacante</a>
+                    <div th:replace="~{fragments/notificaciones :: campanita}"></div>
                 </div>
             </header>
 
             <!-- Dashboard Content -->
             <div class="p-4">
+                <div th:if="${perfilExito}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i><span th:text="${perfilExito}">Perfil actualizado.</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+                <div th:if="${perfilError}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${perfilError}">No se pudo actualizar el perfil.</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
                 <div class="d-flex justify-content-between align-items-end mb-4">
                     <div>
                         <span class="text-primary small fw-bold text-uppercase">Canvia ATS / Talento Tecnológico /
@@ -262,9 +288,8 @@
                             tecnológica, candidatos escaneados con IA y vacantes activas.</p>
                     </div>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-outline-secondary bg-white"><i class="bi bi-sliders me-2"></i>Filtros
-                            Avanzados</button>
-                        <button class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Nueva Vacante</button>
+                        <a th:href="@{/reclutador/vacantes}" class="btn btn-outline-secondary bg-white"><i class="bi bi-sliders me-2"></i>Gestionar filtros</a>
+                        <a th:href="@{/reclutador/vacantes}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Nueva Vacante</a>
                     </div>
                 </div>
 
@@ -274,32 +299,28 @@
                         <i class="bi bi-briefcase stat-icon"></i>
                         <div class="text-muted small fw-bold">Vacantes Activas</div>
                         <div class="stat-value" th:text="${totalVacantes}">12</div>
-                        <div class="text-success small fw-bold"><i class="bi bi-arrow-up-right"></i> +2 esta semana
-                        </div>
+                        <div class="text-muted small">Vacantes disponibles para postular</div>
                     </div>
                     <div class="stat-card">
                         <i class="bi bi-people stat-icon" style="color: #0ea5e9;"></i>
                         <div class="text-muted small fw-bold">Total Postulaciones</div>
                         <div class="stat-value" th:text="${totalPostulaciones}">348</div>
-                        <div class="text-success small fw-bold"><i class="bi bi-arrow-up-right"></i> +18% vs mes ant.
-                        </div>
+                        <div class="text-muted small">Registros en la base de datos</div>
                     </div>
                     <div class="stat-card">
                         <i class="bi bi-upc-scan stat-icon" style="color: #6366f1;"></i>
                         <div class="text-muted small fw-bold">Procesados con Escáner ATS</div>
                         <div class="d-flex align-items-baseline">
-                            <div class="stat-value me-2" th:text="${procesadosATS}">312</div>
+                            <div class="stat-value me-2" th:text="${procesadosATS}">0</div>
                             <span class="text-muted small">/ <span th:text="${totalPostulaciones}"></span> Total</span>
                         </div>
-                        <div class="text-primary small fw-bold"><i class="bi bi-lightning-charge-fill"></i> 92%
-                            Efectividad Match</div>
+                        <div class="text-primary small fw-bold"><i class="bi bi-hourglass-split"></i> <span th:text="${pendientesATS}">0</span> pendientes de análisis</div>
                     </div>
                     <div class="stat-card">
                         <i class="bi bi-calendar-event stat-icon" style="color: #f59e0b;"></i>
                         <div class="text-muted small fw-bold">Entrevistas Técnicas</div>
-                        <div class="stat-value">24 <span class="fs-6 text-muted fw-normal">Agendadas</span></div>
-                        <div class="text-muted small">8 para hoy y mañana <a href="#"
-                                class="float-end text-decoration-none">Calendario →</a></div>
+                        <div class="stat-value" th:text="${entrevistasActivas}">0</div><span class="fs-6 text-muted fw-normal">Agendadas</span>
+                        <div class="text-muted small"><a th:href="@{/reclutador/entrevistas}" class="text-decoration-none">Ver agenda →</a></div>
                     </div>
                 </div>
 
@@ -329,10 +350,10 @@
                                         <td class="ps-4 py-3">
                                             <div class="fw-bold text-dark fs-6 d-flex align-items-center gap-2">
                                                 <span th:text="${vacante.titulo}">Senior Java</span>
-                                                <span class="badge badge-urgente rounded-pill">URGENTE</span>
+                                                <span th:if="${vacante.fechaCierre != null and vacante.fechaCierre.isBefore(T(java.time.LocalDate).now().plusDays(7))}" class="badge badge-urgente rounded-pill">CIERRA PRONTO</span>
                                             </div>
                                             <div class="text-muted small mt-1">
-                                                ID: CNV-[[${vacante.idVacante}]]98 <span class="mx-1">•</span>
+                                                ID: CNV-[[${vacante.idVacante}]] <span class="mx-1">•</span>
                                                 [[${vacante.area}]]
                                             </div>
                                         </td>
@@ -348,7 +369,7 @@
                                                     <div class="avatar" style="background:#10b981;">AQ</div>
                                                     <div class="avatar" style="background:#f59e0b;">MS</div>
                                                 </div>
-                                                <span class="fw-bold">82</span>
+                                                <a class="fw-bold text-decoration-none" th:href="@{/reclutador/postulaciones/{id}(id=${vacante.idVacante})}">Ver pipeline</a>
                                             </div>
                                         </td>
                                     </tr>
@@ -369,22 +390,22 @@
                             <p class="text-muted" style="font-size: 0.8rem;">Perfiles con correspondencia excepcional
                                 detectados en las últimas 3 horas.</p>
 
-                            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                            <div th:each="match : ${topMatches}" class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
                                 <div class="d-flex align-items-center">
-                                    <div class="avatar ms-0 me-3" style="background:#2563eb; width:35px; height:35px;">
-                                        EA</div>
+                                    <div class="avatar ms-0 me-3" style="background:#2563eb; width:35px; height:35px;"
+                                         th:text="${#strings.substring(match.postulacion.candidato.nombres,0,1) + #strings.substring(match.postulacion.candidato.apellidos,0,1)}">CV</div>
                                     <div>
-                                        <div class="fw-bold small">Eduardo Albarracín</div>
-                                        <div class="text-muted" style="font-size: 0.75rem;">Senior Java Backend</div>
+                                        <div class="fw-bold small" th:text="${match.postulacion.candidato.nombres + ' ' + match.postulacion.candidato.apellidos}">Candidato</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;" th:text="${match.postulacion.vacante.titulo}">Vacante</div>
                                     </div>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-primary fs-5 lh-1">96%</div>
-                                    <div class="text-muted" style="font-size: 0.7rem;">Match IA</div>
+                                    <div class="fw-bold text-primary fs-5 lh-1"><span th:text="${match.puntajeTotal}">0</span>%</div>
+                                    <div class="text-muted" style="font-size: 0.7rem;">Match ATS</div>
                                 </div>
                             </div>
-                            <a href="#" class="text-primary text-decoration-none small fw-bold">Ver Scorecard <i
-                                    class="bi bi-box-arrow-up-right ms-1"></i></a>
+                            <div th:if="${#lists.isEmpty(topMatches)}" class="text-muted small py-3">Aún no hay evaluaciones registradas.</div>
+                            <a th:href="@{/reclutador/escaner}" class="text-primary text-decoration-none small fw-bold">Ver evaluaciones <i class="bi bi-arrow-right ms-1"></i></a>
                         </div>
 
                         <!-- Escaneo Masivo (Widget Oscuro) -->
@@ -394,7 +415,7 @@
                             <p class="text-white-50" style="font-size: 0.8rem;">38 postulaciones sin clasificar
                                 programadas para análisis semántico a las 23:00.</p>
                             <div class="d-flex justify-content-between align-items-center mt-3">
-                                <button class="btn btn-primary btn-sm fw-bold px-3">Ejecutar Ahora</button>
+                                <a th:href="@{/reclutador/escaner}" class="btn btn-primary btn-sm fw-bold px-3">Ir al escáner ATS</a>
                                 <span class="small text-white-50">Tiempo est: 2m</span>
                             </div>
                         </div>
@@ -405,6 +426,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <div th:replace="~{fragments/cuenta-reclutador :: modales}"></div>
 </body>
 
 </html>

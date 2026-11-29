@@ -24,6 +24,13 @@
 
         /* Sidebar Fijo */
         .sidebar {
+            
+            position: relative;
+            z-index: 1035;
+            overflow: visible;
+position: relative;
+            z-index: 1035;
+            overflow: visible;
             width: 260px;
             background-color: #1a2235;
             color: white;
@@ -75,6 +82,8 @@
         }
 
         .sidebar-footer {
+            position: relative;
+            z-index: 1040;
             padding: 1.5rem;
             border-top: 1px solid rgba(255, 255, 255, 0.05);
             display: flex;
@@ -98,20 +107,50 @@
 
         /* Content Area */
         .main-content {
-            flex-grow: 1;
+            
+            min-width: 0;
+            position: relative;
+            overflow-x: visible;
+flex-grow: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             overflow-y: auto;
+            overflow-x: visible;
+            position: relative;
         }
 
         /* Top Navbar */
         .topbar {
-            background: white;
-            padding: 0.75rem 2rem;
-            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: linear-gradient(110deg, #14243b 0%, #1e3a5f 58%, #1d4ed8 100%);
+            color: #fff;
+            padding: .8rem clamp(1rem, 2vw, 2rem);
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            box-shadow: 0 8px 24px rgba(15,23,42,.16);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1rem;
+            overflow: visible;
+            flex-shrink: 0;
+        }
+        .topbar h5 { color: #fff; }
+        .topbar .text-muted { color: rgba(255,255,255,.72) !important; }
+        .topbar .search-box input {
+            color: #172033;
+            background: #fff;
+            border: 1px solid rgba(255,255,255,.28);
+            border-radius: 9px;
+            min-height: 38px;
+        }
+        .topbar .dropdown-menu { z-index: 1090; }
+        .topbar .btn-light { color: #1e3a5f; background: #fff; border-color: rgba(255,255,255,.7); }
+        @media (max-width: 767.98px) {
+            .topbar { padding: .7rem 1rem; flex-wrap: wrap; }
+            .topbar .search-box input { width: min(62vw, 300px); }
         }
 
         .search-box input {
@@ -168,26 +207,16 @@
                 <a th:href="@{/reclutador/candidatos}" class="menu-item"><i class="bi bi-people"></i> Base de
                     Candidatos</a>
 
-                <a th:href="@{/reclutador/escaner}" class="menu-item"><i class="bi bi-upc-scan"></i> Escáner ATS &
+                <a th:href="@{/reclutador/escaner}" class="menu-item active"><i class="bi bi-upc-scan"></i> Escáner ATS &
                     Scoring</a>
 
                 <a th:href="@{/reclutador/entrevistas}" class="menu-item"><i class="bi bi-camera-video"></i> Entrevistas
                     Técnicas</a>
-                <a th:href="@{/reclutador/dashboard}" class="menu-item"><i class="bi bi-sliders"></i> Configuración</a>
+                
             </div>
 
             <div class="sidebar-footer">
-                <div class="d-flex align-items-center">
-                    <div class="avatar ms-0 me-2" style="background:#4f46e5;">MR</div>
-                    <div>
-                        <div class="small fw-bold lh-1">Mariana Rios</div>
-                        <div class="text-start opacity-75" style="font-size:0.7rem;">Sr Tech Recruiter</div>
-                    </div>
-                </div>
-                <!-- Enlace de cerrar sesión (Thymeleaf) de la primera imagen, envolviendo el icono de la segunda -->
-                <a th:href="@{/login}" class="text-start opacity-75">
-                    <i class="bi bi-box-arrow-right fs-5 cursor-pointer"></i>
-                </a>
+                <div th:replace="~{fragments/cuenta-reclutador :: menu}"></div>
             </div>
         </aside>
 
@@ -195,8 +224,8 @@
             <header class="topbar">
                 <h5 class="mb-0 fw-bold">Módulo de IA y Parsing Semántico</h5>
                 <div class="d-flex align-items-center gap-3">
-                    <i class="bi bi-bell fs-5 text-muted"></i>
-                    <div class="fw-bold small">Mariana Rios</div>
+                    <div th:replace="~{fragments/notificaciones :: campanita}"></div>
+                    <div class="fw-bold small">[[${usuarioActual != null ? usuarioActual.nombres + ' ' + usuarioActual.apellidos : 'Reclutador'}]]</div>
                 </div>
             </header>
 
@@ -207,6 +236,14 @@
                     Score calculado.
                 </div>
 
+                <div th:if="${param.error}" class="alert alert-danger border-0">
+                    <span th:switch="${param.error[0]}">
+                        <span th:case="'postulacionYaEvaluada'">Esta postulación ya fue evaluada o cambió de estado.</span>
+                        <span th:case="'cvNoLegible'">No se pudo extraer texto del PDF. Verifica que no esté dañado o escaneado como imagen.</span>
+                        <span th:case="'postulacionNoEncontrada'">La postulación no existe.</span>
+                        <span th:case="*">No se pudo completar la evaluación ATS. Revisa el registro de la aplicación.</span>
+                    </span>
+                </div>
                 <div class="d-flex justify-content-between align-items-end mb-4">
                     <div>
                         <h2 class="fw-bold text-dark mb-1">Candidatos en Cola de Análisis</h2>
@@ -260,10 +297,7 @@
                                         </button>
                                     </form>
 
-                                    <button th:unless="${postulacion.estado.nombre == 'RECIBIDA'}"
-                                        class="btn btn-outline-success btn-sm rounded-pill fw-bold" disabled>
-                                        <i class="bi bi-check2-all me-1"></i> Evaluado
-                                    </button>
+                                    <a th:unless="${postulacion.estado.nombre == 'RECIBIDA'}" th:href="@{/reclutador/escaner/{id}(id=${postulacion.idPostulacion})}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold"><i class="bi bi-eye me-1"></i> Ver resultado</a>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(postulaciones)}">
@@ -293,6 +327,7 @@
             });
         });
     </script>
+    <div th:replace="~{fragments/cuenta-reclutador :: modales}"></div>
 </body>
 
 </html>

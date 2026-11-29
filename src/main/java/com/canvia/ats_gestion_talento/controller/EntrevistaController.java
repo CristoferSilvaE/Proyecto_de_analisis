@@ -6,6 +6,7 @@ import com.canvia.ats_gestion_talento.service.EntrevistaService;
 import com.canvia.ats_gestion_talento.service.ResultadoSeleccionService;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
+import java.security.Principal;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,9 +27,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class EntrevistaController {
 
-    // Reclutador de prueba, igual que en PanelReclutadorController; se reemplazará por la sesión.
-    private static final Integer ID_RECLUTADOR = 2;
-
     /** Traducción de los códigos de error de los servicios a mensajes para la vista. */
     private static final Map<String, String> MENSAJES_ERROR = Map.ofEntries(
             Map.entry("postulacionNoEncontrada", "La postulación seleccionada no existe."),
@@ -41,15 +39,16 @@ public class EntrevistaController {
             Map.entry("entrevistaNoEncontrada", "La entrevista seleccionada no existe."),
             Map.entry("entrevistaFinalizada", "La entrevista ya fue realizada o cancelada."),
             Map.entry("reclutadorNoEncontrado", "No se encontró al reclutador responsable."),
+            Map.entry("vacanteNoPropia", "No tienes permiso para gestionar esta vacante o entrevista."),
             Map.entry("resultadoInvalido", "El resultado debe ser SELECCIONADO, NO_SELECCIONADO o PENDIENTE."));
 
     private final EntrevistaService entrevistaService;
     private final ResultadoSeleccionService resultadoService;
 
     @GetMapping
-    public String verEntrevistas(Model model) {
+    public String verEntrevistas(Model model, Principal principal) {
         model.addAttribute("postulaciones", entrevistaService.listarPostulacionesAptas());
-        model.addAttribute("entrevistas", entrevistaService.listarTodas());
+        model.addAttribute("entrevistas", entrevistaService.listarPorReclutador(principal.getName()));
         model.addAttribute("entrevistaDto", new EntrevistaDto());
         model.addAttribute("resultadoDto", new ResultadoSeleccionDto());
         return "reclutador/entrevistas";
@@ -57,12 +56,15 @@ public class EntrevistaController {
 
     @PostMapping("/programar")
     public String programar(@Valid @ModelAttribute("entrevistaDto") EntrevistaDto dto,
-                            BindingResult result, RedirectAttributes redirect) {
+                            BindingResult result, RedirectAttributes redirect, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         if (result.hasErrors()) {
             return conError(redirect, result.getAllErrors().get(0).getDefaultMessage());
         }
         return ejecutar(redirect, "Entrevista programada. Se registró la notificación al candidato.",
-                () -> entrevistaService.programar(dto, ID_RECLUTADOR));
+                () -> entrevistaService.programar(dto, principal.getName()));
     }
 
     @PostMapping("/{id}/reprogramar")
@@ -70,37 +72,40 @@ public class EntrevistaController {
                               @RequestParam(required = false)
                               @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaHora,
                               @RequestParam(required = false) String enlaceReunion,
-                              RedirectAttributes redirect) {
+                              RedirectAttributes redirect, Principal principal) {
         return ejecutar(redirect, "Entrevista reprogramada. Se registró la notificación al candidato.",
-                () -> entrevistaService.reprogramar(id, fechaHora, enlaceReunion));
+                () -> entrevistaService.reprogramar(id, fechaHora, enlaceReunion, principal.getName()));
     }
 
     @PostMapping("/{id}/realizada")
     public String marcarRealizada(@PathVariable Integer id,
                                   @RequestParam(required = false) String observaciones,
-                                  RedirectAttributes redirect) {
+                                  RedirectAttributes redirect, Principal principal) {
         return ejecutar(redirect, "Entrevista marcada como realizada.",
-                () -> entrevistaService.marcarRealizada(id, observaciones));
+                () -> entrevistaService.marcarRealizada(id, observaciones, principal.getName()));
     }
 
     @PostMapping("/{id}/cancelar")
     public String cancelar(@PathVariable Integer id,
                            @RequestParam(required = false) String motivo,
-                           RedirectAttributes redirect) {
+                           RedirectAttributes redirect, Principal principal) {
         return ejecutar(redirect, "Entrevista cancelada.",
-                () -> entrevistaService.cancelar(id, motivo));
+                () -> entrevistaService.cancelar(id, motivo, principal.getName()));
     }
 
     @PostMapping("/resultado")
     public String registrarResultado(@Valid @ModelAttribute("resultadoDto") ResultadoSeleccionDto dto,
-                                     BindingResult result, RedirectAttributes redirect) {
+                                     BindingResult result, RedirectAttributes redirect, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         if (result.hasErrors()) {
             return conError(redirect, result.getAllErrors().get(0).getDefaultMessage());
         }
         String exito = "PENDIENTE".equalsIgnoreCase(dto.getResultado())
                 ? "Observaciones guardadas. La decisión final queda pendiente."
                 : "Resultado registrado. Se registró la notificación al candidato.";
-        return ejecutar(redirect, exito, () -> resultadoService.registrar(dto, ID_RECLUTADOR));
+        return ejecutar(redirect, exito, () -> resultadoService.registrar(dto, principal.getName()));
     }
 
     // ---------------------------------------------------------------- auxiliares
