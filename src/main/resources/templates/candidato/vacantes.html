@@ -252,10 +252,9 @@
             <div class="d-flex justify-content-between align-items-center mt-4 quick-filters">
                 <div>
                     <span class="text-muted small fw-bold me-2">FILTROS RÁPIDOS:</span>
-                    <span class="badge active rounded-pill">Todas</span>
-                    <span class="badge rounded-pill"><i class="bi bi-laptop"></i> 100% Remoto</span>
-                    <span class="badge rounded-pill text-danger border-danger-subtle"><i class="bi bi-fire"></i>
-                        Vacantes Urgentes</span>
+                    <a class="badge rounded-pill text-decoration-none" th:classappend="${filtroRapido == 'todas'} ? ' active' : ''" th:href="@{/candidato/vacantes}">Todas</a>
+                    <a class="badge rounded-pill text-decoration-none" th:classappend="${filtroRapido == 'remoto'} ? ' active' : ''" th:href="@{/candidato/vacantes(modalidad='Remoto', filtro='remoto')}"><i class="bi bi-laptop"></i> 100% Remoto</a>
+                    <a class="badge rounded-pill text-decoration-none" th:classappend="${filtroRapido == 'urgentes'} ? ' active' : ''" th:href="@{/candidato/vacantes(filtro='urgentes')}"><i class="bi bi-fire"></i> Vacantes Urgentes</a>
                 </div>
                 <div class="text-muted small"><i class="bi bi-briefcase me-1"></i> <span
                         th:text="${#lists.size(vacantes)}"></span> vacantes disponibles</div>
@@ -268,8 +267,9 @@
                     class="badge bg-light text-dark border ms-2 fw-normal">Perú & LATAM</span></h5>
             <div class="d-flex align-items-center">
                 <span class="text-muted small me-2">Ordenar por:</span>
-                <select class="form-select form-select-sm border-0 bg-transparent fw-bold" style="width: auto;">
-                    <option>Más recientes</option>
+                <select class="form-select form-select-sm border-0 bg-transparent fw-bold" style="width: auto;" onchange="window.location.href=this.value">
+                    <option th:selected="${orden == 'recientes'}" th:value="@{/candidato/vacantes(orden='recientes',filtro=${filtroRapido})}">Más recientes</option>
+                    <option th:selected="${orden == 'cierre'}" th:value="@{/candidato/vacantes(orden='cierre',filtro=${filtroRapido})}">Próximas a cerrar</option>
                 </select>
             </div>
         </div>
