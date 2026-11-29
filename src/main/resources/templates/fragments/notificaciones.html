@@ -3,7 +3,8 @@
 <body>
 <th:block th:fragment="campanita">
     <style>
-        .notification-dropdown { position: relative; }
+        .notification-dropdown { position: relative; z-index: 1090; }
+        .notification-menu { position: absolute; z-index: 1095 !important; }
         .notification-toggle {
             width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
             border: 1px solid #e2e8f0; border-radius: 12px; color: #334155; background: #fff;
