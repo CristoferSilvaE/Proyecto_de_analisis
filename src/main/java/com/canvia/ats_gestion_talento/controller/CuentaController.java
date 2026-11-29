@@ -44,13 +44,14 @@ public class CuentaController {
     public String actualizarPerfil(@RequestParam("nombres") String nombres,
                                    @RequestParam("apellidos") String apellidos,
                                    @RequestParam("correo") String correo,
+                                   @RequestParam("passwordActual") String passwordActual,
                                    Authentication authentication,
                                    HttpServletRequest request,
                                    HttpServletResponse response,
                                    RedirectAttributes redirect) {
         try {
-            Usuario actualizado = usuarioService.actualizarPerfilCandidato(
-                authentication.getName(), nombres, apellidos, correo);
+            Usuario actualizado = usuarioService.actualizarPerfil(
+                authentication.getName(), nombres, apellidos, correo, passwordActual);
             var nuevaAutenticacion = UsernamePasswordAuthenticationToken.authenticated(
                 actualizado.getCorreo(), null, authentication.getAuthorities());
             SecurityContext contexto = SecurityContextHolder.createEmptyContext();
@@ -61,7 +62,8 @@ public class CuentaController {
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("perfilError", e.getMessage());
         }
-        return "redirect:/candidato/vacantes";
+        String rol = usuarioService.buscarPorCorreo(authentication.getName()).map(Usuario::getRol).orElse("");
+        return "redirect:" + ("RECLUTADOR".equalsIgnoreCase(rol) ? "/reclutador/dashboard" : "/candidato/vacantes");
     }
 
     @PostMapping(value = "/password", produces = MediaType.APPLICATION_JSON_VALUE)
