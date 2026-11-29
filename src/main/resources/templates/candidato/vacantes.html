@@ -185,6 +185,14 @@
     </nav>
 
     <div class="container">
+        <div th:if="${perfilExito}" class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${perfilExito}">Perfil actualizado.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <div th:if="${perfilError}" class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${perfilError}">No se pudo actualizar el perfil.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
         <!-- Alertas -->
         <div th:if="${param.exito}"
             class="alert alert-success alert-dismissible fade show mt-3 shadow-sm border-0 bg-success text-white">
