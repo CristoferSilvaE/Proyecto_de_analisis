@@ -47,43 +47,46 @@
                 </form>
             </li>
         </ul>
+    </div>
+</th:block>
 
-        <div class="modal fade" id="modalPerfilCandidato" tabindex="-1" aria-labelledby="tituloPerfilCandidato" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 shadow-lg" style="border-radius:18px">
-                    <div class="modal-header border-0 pb-0">
+<th:block th:fragment="modales">
+    <div class="modal fade" id="modalPerfilCandidato" tabindex="-1"
+         aria-labelledby="tituloPerfilCandidato" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:18px">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <div class="small fw-bold text-primary text-uppercase">Canvia ATS</div>
+                        <h5 class="modal-title fw-bold mt-1" id="tituloPerfilCandidato">Mi perfil</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="candidate-avatar" style="width:54px;height:54px;font-size:1.1rem"
+                              th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">CV</span>
                         <div>
-                            <div class="small fw-bold text-primary text-uppercase">Canvia ATS</div>
-                            <h5 class="modal-title fw-bold mt-1" id="tituloPerfilCandidato">Mi perfil</h5>
-                        </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                    </div>
-                    <div class="modal-body p-4">
-                        <div class="d-flex align-items-center gap-3 mb-4">
-                            <span class="candidate-avatar" style="width:54px;height:54px;font-size:1.1rem"
-                                  th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">CV</span>
-                            <div>
-                                <div class="fw-bold fs-5" th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Nombre completo</div>
-                                <div class="small text-muted">Candidato registrado</div>
-                            </div>
-                        </div>
-                        <div class="profile-detail mb-2">
-                            <div class="profile-label">Correo electrónico</div>
-                            <div class="fw-semibold text-break" th:text="${usuarioActual.correo}">correo@example.com</div>
-                        </div>
-                        <div class="profile-detail">
-                            <div class="profile-label">Miembro desde</div>
-                            <div class="fw-semibold" th:text="${#temporals.format(usuarioActual.fechaRegistro, 'dd/MM/yyyy')}">28/11/2026</div>
+                            <div class="fw-bold fs-5" th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Nombre completo</div>
+                            <div class="small text-muted">Candidato registrado</div>
                         </div>
                     </div>
-                    <div class="modal-footer border-0 pt-0">
-                        <button type="button" class="btn btn-outline-primary"
-                                data-bs-toggle="modal" data-bs-target="#modalCambiarPassword"
-                                data-bs-dismiss="modal">
-                            <i class="bi bi-shield-lock me-1"></i>Cambiar contraseña
-                        </button>
-                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Listo</button>
+                    <div class="profile-detail mb-2">
+                        <div class="profile-label">Correo electrónico</div>
+                        <div class="fw-semibold text-break" th:text="${usuarioActual.correo}">correo@example.com</div>
                     </div>
+                    <div class="profile-detail">
+                        <div class="profile-label">Miembro desde</div>
+                        <div class="fw-semibold" th:text="${#temporals.format(usuarioActual.fechaRegistro, 'dd/MM/yyyy')}">28/11/2026</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-primary"
+                            data-bs-toggle="modal" data-bs-target="#modalCambiarPassword"
+                            data-bs-dismiss="modal">
+                        <i class="bi bi-shield-lock me-1"></i>Cambiar contraseña
+                    </button>
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Listo</button>
                 </div>
             </div>
         </div>
