@@ -105,7 +105,18 @@ public class EntrevistaService {
         Entrevista e = buscarEntrevistaActivaPropia(id, correo);
         e.setEstado("CANCELADA");
         if (motivo != null && !motivo.isBlank()) e.setObservaciones(motivo.trim());
-        return entrevistaDAO.save(e);
+        e = entrevistaDAO.save(e);
+        Usuario candidato = e.getPostulacion().getCandidato();
+        String asunto = "Entrevista cancelada - " + e.getPostulacion().getVacante().getTitulo();
+        if (asunto.length() > 150) asunto = asunto.substring(0, 150);
+        String mensaje = "Hola " + candidato.getNombres() + ", la entrevista programada para el "
+            + e.getFechaHora().format(FORMATO_FECHA) + " de la vacante \""
+            + e.getPostulacion().getVacante().getTitulo() + "\" ha sido cancelada."
+            + (motivo == null || motivo.isBlank() ? "" : "\\nMotivo: " + motivo.trim())
+            + "\\n\\nEl equipo de selección se comunicará contigo si corresponde reprogramarla.";
+        notificacionService.registrarYEnviarNotificacion(candidato, e.getPostulacion(),
+            "ENTREVISTA", asunto, mensaje);
+        return e;
     }
 
     private Usuario buscarReclutador(String correo) {
