@@ -85,14 +85,7 @@ public class DemoDataInitializer implements CommandLineRunner {
                 "SELECT COUNT(p) FROM Postulacion p WHERE p.vacante.reclutador.idUsuario = :id", Long.class)
                 .setParameter("id", reclutador.getIdUsuario()).getSingleResult();
 
-        EstadoPostulacion recibida = entityManager.createQuery(
-                "SELECT e FROM EstadoPostulacion e WHERE e.nombre = 'RECIBIDA'", EstadoPostulacion.class)
-                .getResultStream().findFirst().orElse(null);
-
-        if (recibida == null) {
-            System.out.println("DemoDataInitializer: no se encontró el estado RECIBIDA; no se generan postulaciones.");
-            return;
-        }
+        EstadoPostulacion recibida = obtenerOCrearEstadoRecibida();
 
         outer:
         for (Usuario candidato : candidatos) {
@@ -124,6 +117,30 @@ public class DemoDataInitializer implements CommandLineRunner {
             }
         }
         System.out.println("DemoDataInitializer: datos de prueba verificados. Postulaciones del reclutador: " + total);
+    }
+
+
+    /**
+     * Garantiza el estado base requerido por las postulaciones de demostración.
+     * Es idempotente: no duplica el registro si ya existe.
+     */
+    private EstadoPostulacion obtenerOCrearEstadoRecibida() {
+        EstadoPostulacion estado = entityManager.createQuery(
+                "SELECT e FROM EstadoPostulacion e WHERE UPPER(e.nombre) = 'RECIBIDA'",
+                EstadoPostulacion.class)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+
+        if (estado != null) return estado;
+
+        estado = new EstadoPostulacion();
+        estado.setNombre("RECIBIDA");
+        estado.setDescripcion("Postulación recibida y pendiente de evaluación.");
+        entityManager.persist(estado);
+        entityManager.flush();
+        System.out.println("DemoDataInitializer: se creó el estado inicial RECIBIDA.");
+        return estado;
     }
 
     private Usuario obtenerOCrearUsuario(String nombres, String apellidos, String correo, String clave, String rol) {
