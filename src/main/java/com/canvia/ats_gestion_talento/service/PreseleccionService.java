@@ -101,8 +101,9 @@ public class PreseleccionService {
             detalleDAO.save(detalle);
         }
 
-        String veredicto = cumpleTodosObligatorios && puntajeTotal.compareTo(PUNTAJE_MINIMO) >= 0
-            ? "PRESELECCIONADO" : "DESCARTADO";
+        String veredicto = !identidadVerificada ? "VERIFICACION_MANUAL"
+            : (cumpleTodosObligatorios && puntajeTotal.compareTo(PUNTAJE_MINIMO) >= 0
+                ? "PRESELECCIONADO" : "DESCARTADO");
         evaluacion.setPuntajeTotal(puntajeTotal);
         evaluacion.setResultado(veredicto);
         String observaciones = "Evaluación automatizada por coincidencia textual de los criterios configurados en la vacante.";
@@ -111,15 +112,27 @@ public class PreseleccionService {
             : " IDENTIDAD_NO_VERIFICADA: el CV no contiene el primer nombre y primer apellido registrados del candidato. Se requiere revisión humana.";
         evaluacion.setObservaciones(observaciones);
         evaluacion = evaluacionDAO.save(evaluacion);
-        historialService.cambiarEstado(postulacion, veredicto, reclutador,
-            "Evaluación ATS completada. Puntaje: " + puntajeTotal + "/100.");
+        if (identidadVerificada) {
+            historialService.cambiarEstado(postulacion, veredicto, reclutador,
+                "Evaluación ATS completada. Puntaje: " + puntajeTotal + "/100.");
+        } else {
+            // La postulación permanece RECIBIDA hasta que el reclutador valide la identidad.
+            historialService.cambiarEstado(postulacion, "RECIBIDA", reclutador,
+                "VERIFICACION_MANUAL: el nombre del CV no coincide con los datos del candidato. Puntaje ATS preliminar: "
+                    + puntajeTotal + "/100. No se permite preselección automática.");
+        }
 
-        String asunto = "Resultado ATS: " + veredicto + " - " + postulacion.getVacante().getTitulo();
+        String asunto = ("VERIFICACION_MANUAL".equals(veredicto) ? "Verificación manual requerida: " : "Resultado ATS: ")
+            + veredicto + " - " + postulacion.getVacante().getTitulo();
         if (asunto.length() > 150) asunto = asunto.substring(0, 150);
         String mensaje = "Hola " + postulacion.getCandidato().getNombres() + ", tu CV para la vacante \""
             + postulacion.getVacante().getTitulo() + "\" fue evaluado. Resultado: " + veredicto
             + ". Puntaje de coincidencia: " + puntajeTotal + "/100."
             + " Este resultado es una ayuda automatizada y no reemplaza la revisión del equipo de selección.";
+        if ("VERIFICACION_MANUAL".equals(veredicto)) {
+            mensaje = "Tu CV requiere una verificación manual de identidad antes de continuar con el proceso. "
+                + "El equipo de selección revisará el documento y actualizará el estado de tu postulación.";
+        }
         if (!identidadVerificada) {
             mensaje += " Además, el nombre del CV requiere verificación manual porque no coincide con los datos registrados.";
         }
