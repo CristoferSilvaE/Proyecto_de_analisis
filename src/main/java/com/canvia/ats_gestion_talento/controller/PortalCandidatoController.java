@@ -41,6 +41,7 @@ public class PortalCandidatoController {
                                          @RequestParam(required = false) String filtro,
                                          @RequestParam(required = false, defaultValue = "recientes") String orden,
                                          Principal principal, Model model) {
+        if ("remoto".equalsIgnoreCase(filtro)) modalidad = "Remoto";
         java.util.List<com.canvia.ats_gestion_talento.entity.Vacante> vacantes =
             new java.util.ArrayList<>(vacanteService.buscarPublicadas(q, area, modalidad));
         if ("urgentes".equalsIgnoreCase(filtro)) {
