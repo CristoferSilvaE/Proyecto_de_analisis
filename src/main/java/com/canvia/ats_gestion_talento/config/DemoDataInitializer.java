@@ -44,6 +44,7 @@ public class DemoDataInitializer implements CommandLineRunner {
     public void run(String... args) {
         Usuario reclutador = obtenerOCrearUsuario("Carlos", "Reclutador", "reclutador@test.com",
                 "Reclutador123!", "RECLUTADOR");
+        obtenerOCrearUsuario("Juan", "Candidato", "candidato@test.com", "Candidato123!", "CANDIDATO");
         obtenerOCrearUsuario("Ana", "QA", "qa.java@test.com", "Candidato123!", "CANDIDATO");
         obtenerOCrearUsuario("Luis", "Cloud", "dev.cloud@test.com", "Candidato123!", "CANDIDATO");
 
