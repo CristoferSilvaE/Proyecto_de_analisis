@@ -61,12 +61,12 @@ public class UsuarioService {
     }
 
     @Transactional
-    public Usuario actualizarPerfilCandidato(String correoActual, String nombres, String apellidos,
+    public Usuario actualizarPerfil(String correoActual, String nombres, String apellidos,
                                               String nuevoCorreo, String passwordActual) {
         Usuario usuario = usuarioDAO.findByCorreo(correoActual)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró la cuenta."));
-        if (!"CANDIDATO".equalsIgnoreCase(usuario.getRol())) {
-            throw new IllegalArgumentException("Esta opción solo está disponible para cuentas de candidato.");
+        if (!"CANDIDATO".equalsIgnoreCase(usuario.getRol()) && !"RECLUTADOR".equalsIgnoreCase(usuario.getRol())) {
+            throw new IllegalArgumentException("Esta cuenta no tiene permiso para editar el perfil.");
         }
         if (passwordActual == null || !passwordEncoder.matches(passwordActual, usuario.getPasswordHash())) {
             throw new IllegalArgumentException("La contraseña actual no es correcta.");
