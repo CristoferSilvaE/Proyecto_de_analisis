@@ -62,8 +62,9 @@ public class CuentaController {
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("perfilError", e.getMessage());
         }
-        String rol = usuarioService.buscarPorCorreo(authentication.getName()).map(Usuario::getRol).orElse("");
-        return "redirect:" + ("RECLUTADOR".equalsIgnoreCase(rol) ? "/reclutador/dashboard" : "/candidato/vacantes");
+        boolean esReclutador = authentication.getAuthorities().stream()
+            .anyMatch(a -> "ROLE_RECLUTADOR".equals(a.getAuthority()));
+        return "redirect:" + (esReclutador ? "/reclutador/dashboard" : "/candidato/vacantes");
     }
 
     @PostMapping(value = "/password", produces = MediaType.APPLICATION_JSON_VALUE)
