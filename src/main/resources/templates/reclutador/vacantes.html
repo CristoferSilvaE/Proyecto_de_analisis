@@ -30,7 +30,11 @@
 
       /* Sidebar Layout */
       .sidebar {
-        width: 260px;
+        
+            position: relative;
+            z-index: 1035;
+            overflow: visible;
+width: 260px;
         background-color: #1a2235;
         color: white;
         display: flex;
@@ -113,7 +117,11 @@
 
       /* Área Principal */
       .main-content {
-        flex-grow: 1;
+        
+            min-width: 0;
+            position: relative;
+            overflow-x: visible;
+flex-grow: 1;
         display: flex;
         flex-direction: column;
         overflow-y: auto;
