@@ -136,7 +136,8 @@ public class PreseleccionService {
         if (!identidadVerificada) {
             mensaje += " Además, el nombre del CV requiere verificación manual porque no coincide con los datos registrados.";
         }
-        notificacionService.registrarNotificacionSistema(postulacion.getCandidato(), postulacion,
+        // El resultado ATS debe llegar por correo y permanecer visible en el portal del candidato.
+        notificacionService.registrarYEnviarNotificacion(postulacion.getCandidato(), postulacion,
             "ATS", asunto, mensaje);
 
         log.info("Evaluación ATS {} para postulación {}. Resultado: {}, puntaje: {}",
