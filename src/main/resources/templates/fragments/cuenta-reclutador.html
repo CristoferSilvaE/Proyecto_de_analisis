@@ -22,12 +22,6 @@
         .recruiter-account-menu .dropdown-item {
             border-radius:9px;padding:.65rem .75rem;font-size:.88rem;
         }
-        .recruiter-profile-detail {
-            padding:.75rem .85rem;border:1px solid #e8edf5;background:#f8fafc;border-radius:11px;
-        }
-        .recruiter-profile-label {
-            color:#64748b;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
-        }
     </style>
 
     <div class="dropdown dropup recruiter-account w-100">
@@ -63,49 +57,51 @@
                 </form>
             </li>
         </ul>
+    </div>
+</th:block>
 
-        <div class="modal fade" id="modalPerfilReclutador" tabindex="-1"
-             aria-labelledby="tituloPerfilReclutador" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 shadow-lg" style="border-radius:18px">
-                    <div class="modal-header border-0 pb-0">
-                        <div>
-                            <div class="small fw-bold text-primary text-uppercase">Canvia ATS</div>
-                            <h5 class="modal-title fw-bold mt-1" id="tituloPerfilReclutador">Mi perfil</h5>
-                        </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+<th:block th:fragment="modales">
+    <div class="modal fade" id="modalPerfilReclutador" tabindex="-1"
+         aria-labelledby="tituloPerfilReclutador" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:18px">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <div class="small fw-bold text-primary text-uppercase">Canvia ATS</div>
+                        <h5 class="modal-title fw-bold mt-1" id="tituloPerfilReclutador">Mi perfil</h5>
                     </div>
-                    <div class="modal-body p-4">
-                        <div class="d-flex align-items-center gap-3 mb-4">
-                            <span class="recruiter-avatar" style="width:54px;height:54px;flex-basis:54px;font-size:1.1rem"
-                                  th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">CR</span>
-                            <div class="min-w-0">
-                                <div class="fw-bold fs-5 text-break"
-                                     th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Nombre completo</div>
-                                <div class="small text-muted">Cuenta de reclutador</div>
-                            </div>
-                        </div>
-                        <div class="recruiter-profile-detail mb-2">
-                            <div class="recruiter-profile-label">Correo electrónico</div>
-                            <div class="fw-semibold text-break" th:text="${usuarioActual.correo}">reclutador@example.com</div>
-                        </div>
-                        <div class="recruiter-profile-detail mb-2">
-                            <div class="recruiter-profile-label">Tipo de cuenta</div>
-                            <div class="fw-semibold">Reclutador TI</div>
-                        </div>
-                        <div class="recruiter-profile-detail">
-                            <div class="recruiter-profile-label">Miembro desde</div>
-                            <div class="fw-semibold" th:text="${#temporals.format(usuarioActual.fechaRegistro, 'dd/MM/yyyy')}">28/11/2026</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="recruiter-avatar" style="width:54px;height:54px;flex-basis:54px;font-size:1.1rem"
+                              th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">CR</span>
+                        <div class="min-w-0">
+                            <div class="fw-bold fs-5 text-break"
+                                 th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Nombre completo</div>
+                            <div class="small text-muted">Cuenta de reclutador</div>
                         </div>
                     </div>
-                    <div class="modal-footer border-0 pt-0">
-                        <button type="button" class="btn btn-outline-primary"
-                                data-bs-toggle="modal" data-bs-target="#modalCambiarPassword"
-                                data-bs-dismiss="modal">
-                            <i class="bi bi-shield-lock me-1"></i>Cambiar contraseña
-                        </button>
-                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Listo</button>
+                    <div class="p-3 border rounded-3 bg-light mb-2">
+                        <div class="small text-muted fw-bold text-uppercase">Correo electrónico</div>
+                        <div class="fw-semibold text-break" th:text="${usuarioActual.correo}">reclutador@example.com</div>
                     </div>
+                    <div class="p-3 border rounded-3 bg-light mb-2">
+                        <div class="small text-muted fw-bold text-uppercase">Tipo de cuenta</div>
+                        <div class="fw-semibold">Reclutador TI</div>
+                    </div>
+                    <div class="p-3 border rounded-3 bg-light">
+                        <div class="small text-muted fw-bold text-uppercase">Miembro desde</div>
+                        <div class="fw-semibold" th:text="${#temporals.format(usuarioActual.fechaRegistro, 'dd/MM/yyyy')}">28/11/2026</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-primary"
+                            data-bs-toggle="modal" data-bs-target="#modalCambiarPassword"
+                            data-bs-dismiss="modal">
+                        <i class="bi bi-shield-lock me-1"></i>Cambiar contraseña
+                    </button>
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Listo</button>
                 </div>
             </div>
         </div>
