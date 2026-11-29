@@ -54,23 +54,28 @@ git switch nombre-de-la-rama
 git pull
 ```
 
-## 4. Preparar la base de datos MySQL
+## 4. Preparar MySQL (creación automática)
 
-La aplicación utiliza la base de datos **gestion_talento_ti**.
+La aplicación utiliza la base de datos **gestion_talento_ti**. En el perfil de desarrollo, el proyecto puede crear la base de datos y las tablas automáticamente.
 
-1. Inicia MySQL Server.
-2. Crea la base de datos si todavía no existe:
+1. Instala e inicia MySQL Server.
+2. Asegúrate de tener un usuario MySQL con permisos para crear bases de datos y tablas (por ejemplo, un usuario local de desarrollo).
+3. No necesitas crear manualmente las tablas ni importar un dump para una instalación nueva.
+4. El archivo `application-dev.yml` habilita:
+   - `createDatabaseIfNotExist=true` en la URL JDBC: Connector/J solicita crear `gestion_talento_ti` si todavía no existe.
+   - `spring.jpa.hibernate.ddl-auto=update`: Hibernate genera las tablas que falten a partir de las entidades JPA y aplica actualizaciones de esquema compatibles.
 
-```sql
-CREATE DATABASE gestion_talento_ti
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-```
+También se incluye un script opcional en `database/01_create_database.sql` por si prefieres crear la base desde MySQL Workbench. No crea las tablas; esas las genera Hibernate al iniciar la aplicación.
 
-3. Importa en esa base de datos el respaldo SQL del esquema del proyecto que comparte el equipo. El repositorio no incluye actualmente un dump SQL de creación de todas las tablas.
-4. Conserva las tablas y relaciones requeridas por las entidades JPA.
+### ¿Qué datos se inicializan?
 
-La configuración utiliza `ddl-auto: validate`: Hibernate valida que las tablas existan, pero **no crea ni modifica automáticamente el esquema**. No cambies este valor a `create` o `update` para evitar alterar datos existentes.
+En el perfil `dev`, `DemoDataInitializer` crea de forma idempotente las cuentas de demostración que falten, perfiles básicos, vacantes, criterios y postulaciones de prueba. También garantiza el estado inicial `RECIBIDA`, necesario para registrar las postulaciones.
+
+En una base nueva se preparan tres candidatos de demostración (Juan, Ana y Luis), un reclutador de demostración, hasta cinco vacantes y hasta diez postulaciones para pruebas. Si ya existen registros, el inicializador comprueba duplicados antes de insertar; no borra las cuentas ni las postulaciones existentes.
+
+**Importante sobre `update`:** es una opción práctica para desarrollo, no un sistema completo de migraciones. No elimina automáticamente tablas o columnas sobrantes y no garantiza transformar de forma segura cualquier cambio complejo de tipos o restricciones. Haz respaldos antes de probar cambios de esquema sobre una base con información importante. No uses `create` ni `create-drop` porque pueden eliminar datos.
+
+Para producción no debe utilizarse esta configuración de desarrollo: se debe gestionar el esquema con migraciones SQL versionadas y arrancar Hibernate con `ddl-auto: validate`.
 
 ## 5. Crear la configuración local application-dev.yml
 
@@ -101,7 +106,7 @@ Ejemplo:
 ```yaml
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/gestion_talento_ti?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/gestion_talento_ti?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true
     username: root
     password: "TU_PASSWORD_MYSQL"
 ```
@@ -150,7 +155,7 @@ Si no aparece la opción de contraseñas de aplicaciones, revisa las condiciones
 
 ## 7. Ejecutar desde Visual Studio Code
 
-El archivo `src/main/resources/application.yml` activa el perfil `dev`, por lo que Spring Boot cargará `application-dev.yml`.
+El archivo `src/main/resources/application.yml` activa el perfil `dev`, por lo que Spring Boot cargará `application-dev.yml`. Al iniciar por primera vez, espera a que Hibernate cree las tablas y a que el inicializador prepare los datos de demostración.
 
 Puedes ejecutar el proyecto de cualquiera de estas formas:
 
@@ -211,7 +216,8 @@ Asegúrate de que `src/main/resources/application-dev.yml` no aparezca entre los
 | Problema | Qué revisar |
 |---|---|
 | Error de conexión a MySQL | Servicio MySQL activo, puerto, nombre de base de datos, usuario y contraseña. |
-| Hibernate informa que falta una tabla | Importar el esquema SQL correcto; `ddl-auto: validate` no crea tablas. |
+| Error al crear la base de datos | Verifica que MySQL esté activo y que el usuario tenga permiso `CREATE`; también puedes ejecutar `database/01_create_database.sql` desde Workbench. |
+| Hibernate informa que falta una tabla | Confirma que el perfil `dev` esté activo y que `ddl-auto: update` esté configurado en `application-dev.yml`; revisa los logs de Hibernate. |
 | Error SMTP `Authentication failed` | Cuenta remitente, verificación en dos pasos y contraseña de aplicación. |
 | El correo no llega al destinatario | Revisar la dirección registrada, spam y posibles avisos de entrega fallida. |
 | Spring Boot no encuentra la configuración | Confirmar que el archivo se llame exactamente `application-dev.yml` y esté en `src/main/resources`. |
