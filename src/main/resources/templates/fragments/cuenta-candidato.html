@@ -62,32 +62,41 @@
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body p-4">
-                    <div class="d-flex align-items-center gap-3 mb-4">
-                        <span class="candidate-avatar" style="width:54px;height:54px;font-size:1.1rem"
-                              th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">CV</span>
-                        <div>
-                            <div class="fw-bold fs-5" th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Nombre completo</div>
-                            <div class="small text-muted">Candidato registrado</div>
+                <form th:action="@{/cuenta/perfil}" method="post">
+                    <div class="modal-body p-4">
+                        <div class="alert alert-info small" role="alert">
+                            <i class="bi bi-info-circle-fill me-1"></i>
+                            Usa un correo real, propio y al que tengas acceso. Si la dirección es incorrecta o no te pertenece,
+                            no podrás recibir las notificaciones de postulaciones y entrevistas.
+                        </div>
+                        <div class="mb-3">
+                            <label for="perfilNombresCandidato" class="form-label fw-semibold">Nombres</label>
+                            <input id="perfilNombresCandidato" name="nombres" class="form-control"
+                                   th:value="${usuarioActual.nombres}" maxlength="80" minlength="2" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="perfilApellidosCandidato" class="form-label fw-semibold">Apellidos</label>
+                            <input id="perfilApellidosCandidato" name="apellidos" class="form-control"
+                                   th:value="${usuarioActual.apellidos}" maxlength="80" minlength="2" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="perfilCorreoCandidato" class="form-label fw-semibold">Correo electrónico</label>
+                            <input id="perfilCorreoCandidato" name="correo" type="email" class="form-control"
+                                   th:value="${usuarioActual.correo}" maxlength="150" required>
+                            <div class="form-text">Este correo también será tu usuario para iniciar sesión.</div>
+                        </div>
+                        <div class="mb-2">
+                            <label for="perfilPasswordCandidato" class="form-label fw-semibold">Contraseña actual</label>
+                            <input id="perfilPasswordCandidato" name="passwordActual" type="password"
+                                   class="form-control" autocomplete="current-password" required>
+                            <div class="form-text">Por seguridad, confirma tu contraseña para guardar los cambios.</div>
                         </div>
                     </div>
-                    <div class="profile-detail mb-2">
-                        <div class="profile-label">Correo electrónico</div>
-                        <div class="fw-semibold text-break" th:text="${usuarioActual.correo}">correo@example.com</div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Guardar cambios</button>
                     </div>
-                    <div class="profile-detail">
-                        <div class="profile-label">Miembro desde</div>
-                        <div class="fw-semibold" th:text="${#temporals.format(usuarioActual.fechaRegistro, 'dd/MM/yyyy')}">28/11/2026</div>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-primary"
-                            data-bs-toggle="modal" data-bs-target="#modalCambiarPassword"
-                            data-bs-dismiss="modal">
-                        <i class="bi bi-shield-lock me-1"></i>Cambiar contraseña
-                    </button>
-                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Listo</button>
-                </div>
+                </form>
             </div>
         </div>
     </div>
