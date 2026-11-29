@@ -9,7 +9,7 @@
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
-        <a class="navbar-brand" href="#">Panel Reclutador TI</a>
+        <a class="navbar-brand" th:href="@{/reclutador/dashboard}">Canvia ATS</a>
     </div>
 </nav>
 
@@ -20,8 +20,8 @@
     </div>
     
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3>Postulaciones Recibidas</h3>
-        <a href="#" class="btn btn-outline-secondary">Volver a Vacantes</a>
+        <div><h3>Postulaciones Recibidas</h3><p class="text-muted mb-0" th:text="${vacante.titulo}">Vacante</p></div>
+        <a th:href="@{/reclutador/vacantes}" class="btn btn-outline-secondary">Volver a Vacantes</a>
     </div>
 
     <table class="table table-hover align-middle">
@@ -48,12 +48,11 @@
                     </span>
                 </td>
                 <td>
+                    <a class="btn btn-sm btn-outline-secondary me-1" target="_blank" th:href="@{/reclutador/cv/{id}(id=${postulacion.curriculum.idCurriculum})}">Ver CV</a>
                     <!-- Si la postulación está recién recibida, mostramos el botón de ejecutar ATS -->
                     <form th:if="${postulacion.estado.nombre == 'RECIBIDA'}" 
                           th:action="@{/reclutador/evaluar/{id}(id=${postulacion.idPostulacion})}" 
                           method="post" class="d-inline">
-                        <!-- Simulamos ID Reclutador en sesión -->
-                        <input type="hidden" name="idReclutador" value="2" />
                         <button type="submit" class="btn btn-sm btn-primary">Ejecutar ATS (Leer CV)</button>
                     </form>
 
