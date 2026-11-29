@@ -4,6 +4,14 @@ import com.canvia.ats_gestion_talento.entity.Usuario;
 import com.canvia.ats_gestion_talento.service.UsuarioService;
 import java.security.Principal;
 import java.util.Map;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +37,31 @@ public class CuentaController {
             .map(Usuario::getRol).orElse("");
         return "redirect:" + ("CANDIDATO".equalsIgnoreCase(rol)
             ? "/candidato/vacantes" : "/reclutador/dashboard");
+    }
+
+
+    @PostMapping("/perfil")
+    public String actualizarPerfil(@RequestParam("nombres") String nombres,
+                                   @RequestParam("apellidos") String apellidos,
+                                   @RequestParam("correo") String correo,
+                                   Authentication authentication,
+                                   HttpServletRequest request,
+                                   HttpServletResponse response,
+                                   RedirectAttributes redirect) {
+        try {
+            Usuario actualizado = usuarioService.actualizarPerfilCandidato(
+                authentication.getName(), nombres, apellidos, correo);
+            var nuevaAutenticacion = UsernamePasswordAuthenticationToken.authenticated(
+                actualizado.getCorreo(), null, authentication.getAuthorities());
+            SecurityContext contexto = SecurityContextHolder.createEmptyContext();
+            contexto.setAuthentication(nuevaAutenticacion);
+            SecurityContextHolder.setContext(contexto);
+            new HttpSessionSecurityContextRepository().saveContext(contexto, request, response);
+            redirect.addFlashAttribute("perfilExito", "Tus datos se actualizaron correctamente.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("perfilError", e.getMessage());
+        }
+        return "redirect:/candidato/vacantes";
     }
 
     @PostMapping(value = "/password", produces = MediaType.APPLICATION_JSON_VALUE)
