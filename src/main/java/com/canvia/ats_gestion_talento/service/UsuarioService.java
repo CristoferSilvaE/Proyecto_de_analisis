@@ -61,6 +61,45 @@ public class UsuarioService {
     }
 
     @Transactional
+    public Usuario actualizarPerfilCandidato(String correoActual, String nombres, String apellidos,
+                                              String nuevoCorreo, String passwordActual) {
+        Usuario usuario = usuarioDAO.findByCorreo(correoActual)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró la cuenta."));
+        if (!"CANDIDATO".equalsIgnoreCase(usuario.getRol())) {
+            throw new IllegalArgumentException("Esta opción solo está disponible para cuentas de candidato.");
+        }
+        if (passwordActual == null || !passwordEncoder.matches(passwordActual, usuario.getPasswordHash())) {
+            throw new IllegalArgumentException("La contraseña actual no es correcta.");
+        }
+
+        String nombresLimpios = nombres == null ? "" : nombres.trim().replaceAll("\\s+", " ");
+        String apellidosLimpios = apellidos == null ? "" : apellidos.trim().replaceAll("\\s+", " ");
+        String correoLimpio = nuevoCorreo == null ? "" : nuevoCorreo.trim().toLowerCase(Locale.ROOT);
+
+        if (nombresLimpios.length() < 2 || nombresLimpios.length() > 80
+                || !nombresLimpios.matches("[\\p{L}][\\p{L} .'-]*")) {
+            throw new IllegalArgumentException("Ingresa nombres válidos (2 a 80 caracteres).");
+        }
+        if (apellidosLimpios.length() < 2 || apellidosLimpios.length() > 80
+                || !apellidosLimpios.matches("[\\p{L}][\\p{L} .'-]*")) {
+            throw new IllegalArgumentException("Ingresa apellidos válidos (2 a 80 caracteres).");
+        }
+        if (correoLimpio.length() > 150
+                || !correoLimpio.matches("^[A-Za-z0-9.!#$%&'*+/=?^_\u0060{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$")) {
+            throw new IllegalArgumentException("Ingresa una dirección de correo válida.");
+        }
+
+        usuarioDAO.findByCorreo(correoLimpio)
+                .filter(otro -> !otro.getIdUsuario().equals(usuario.getIdUsuario()))
+                .ifPresent(otro -> { throw new IllegalArgumentException("Ese correo ya está registrado en otra cuenta."); });
+
+        usuario.setNombres(nombresLimpios);
+        usuario.setApellidos(apellidosLimpios);
+        usuario.setCorreo(correoLimpio);
+        return usuarioDAO.save(usuario);
+    }
+
+    @Transactional
     public void cambiarPassword(String correo, String actual, String nueva, String confirmar) {
         Usuario usuario = usuarioDAO.findByCorreo(correo)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró la cuenta."));
