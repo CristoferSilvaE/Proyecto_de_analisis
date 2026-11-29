@@ -10,7 +10,34 @@
         body { background-color: #f8f9fa; font-family: 'Segoe UI', system-ui, sans-serif; }
         
         /* Navbar */
-        .navbar-custom { background-color: #ffffff; border-bottom: 1px solid #eaeaea; }
+        .navbar-custom {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: linear-gradient(115deg, #14243b 0%, #1e3a5f 58%, #1d4ed8 100%);
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .16);
+            overflow: visible;
+        }
+        .navbar-custom .container,
+        .navbar-custom .navbar-collapse { overflow: visible; }
+        .navbar-custom .navbar-brand { color: #fff !important; letter-spacing: -.02em; }
+        .navbar-custom .navbar-brand .bi { color: #93c5fd !important; }
+        .navbar-custom .nav-link {
+            color: rgba(255,255,255,.78);
+            border-radius: 9px;
+            transition: background .18s ease, color .18s ease;
+        }
+        .navbar-custom .nav-link:hover,
+        .navbar-custom .nav-link:focus { color: #fff; background: rgba(255,255,255,.10); }
+        .navbar-custom .nav-link.active {
+            background: #fff;
+            color: #1d4ed8 !important;
+            box-shadow: 0 3px 10px rgba(15,23,42,.14);
+        }
+        .navbar-custom .navbar-toggler { border-color: rgba(255,255,255,.35); }
+        .navbar-custom .navbar-toggler-icon { filter: brightness(0) invert(1); }
+        .navbar-custom .dropdown-menu { z-index: 1090; }
         .navbar-brand { font-weight: 700; color: #0f1c2e !important; }
         .nav-link { color: #64748b; font-weight: 500; padding: 0.5rem 1rem; }
         .nav-link.active { background-color: #3b82f6; color: white !important; border-radius: 6px; }
@@ -72,7 +99,8 @@
         <a class="navbar-brand d-flex align-items-center" th:href="@{/candidato/vacantes}">
             <i class="bi bi-briefcase-fill text-primary me-2"></i> Canvia ATS
         </a>
-        <div class="collapse navbar-collapse">
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#candidateNavbar" aria-controls="candidateNavbar" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="candidateNavbar">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
                 <li class="nav-item"><a class="nav-link" th:href="@{/candidato/vacantes}">Vacantes Disponibles</a></li>
                 <li class="nav-item"><a class="nav-link active" th:href="@{/candidato/mis-postulaciones}">Mis Postulaciones</a></li>
