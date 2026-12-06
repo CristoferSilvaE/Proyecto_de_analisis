@@ -1,0 +1,27 @@
+# Blueprint de Render: New > Blueprint > selecciona este repositorio.
+services:
+  - type: web
+    name: canvia-ats
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: deploy/render
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SEED_DEMO_USERS
+        value: "true"
+      - key: DEMO_CREDENTIALS_VISIBLE
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -208,6 +208,7 @@
         color: white;
       }
     </style>
+    <th:block th:replace="~{fragments/tema :: assets}"></th:block>
   </head>
 
   <body>
@@ -256,6 +257,7 @@
         <header class="topbar">
           <h5 class="mb-0 fw-bold">Módulo de IA y Parsing Semántico</h5>
           <div class="d-flex align-items-center gap-3">
+            <th:block th:replace="~{fragments/tema :: boton}"></th:block>
             <div th:replace="~{fragments/notificaciones :: campanita}"></div>
             <div class="fw-bold small">
               [[${usuarioActual != null ? usuarioActual.nombres + ' ' +

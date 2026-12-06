@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
-@Profile("dev")
+@Profile({"dev", "prod"})
 @ConditionalOnProperty(name = "app.seed-demo-users", havingValue = "true")
 public class DemoDataInitializer implements CommandLineRunner {
 

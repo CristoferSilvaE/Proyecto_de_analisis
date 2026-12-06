@@ -1,0 +1,23 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<body>
+    <th:block th:fragment="assets">
+        <script th:src="@{/js/theme.js}"></script>
+        <link rel="stylesheet" th:href="@{/css/theme.css}">
+    </th:block>
+
+    <button th:fragment="boton" type="button" class="theme-toggle-btn" data-theme-toggle
+        aria-label="Cambiar a modo oscuro" aria-pressed="false" title="Cambiar a modo oscuro">
+        <i class="bi bi-moon-stars-fill theme-toggle-icon" aria-hidden="true"></i>
+        <span class="theme-toggle-label d-none d-md-inline">Oscuro</span>
+    </button>
+
+    <button th:fragment="botonFlotante" type="button" class="theme-toggle-btn theme-toggle-floating" data-theme-toggle
+        aria-label="Cambiar a modo oscuro" aria-pressed="false" title="Cambiar a modo oscuro">
+        <i class="bi bi-moon-stars-fill theme-toggle-icon" aria-hidden="true"></i>
+        <span class="theme-toggle-label">Modo oscuro</span>
+    </button>
+</body>
+
+</html>
