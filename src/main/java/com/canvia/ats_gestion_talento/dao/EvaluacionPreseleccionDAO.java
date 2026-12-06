@@ -15,6 +15,28 @@ public class EvaluacionPreseleccionDAO extends BaseDAO<EvaluacionPreseleccion> {
             EvaluacionPreseleccion.class).setParameter("id", idPostulacion).getResultStream().findFirst();
     }
 
+    public Optional<EvaluacionPreseleccion> findByPostulacionIdPostulacionAndReclutadorCorreo(
+            Integer idPostulacion, String correoReclutador) {
+        return entityManager.createQuery(
+            "SELECT e FROM EvaluacionPreseleccion e " +
+            "JOIN FETCH e.postulacion p JOIN FETCH p.candidato JOIN FETCH p.vacante " +
+            "WHERE p.idPostulacion = :id " +
+            "AND LOWER(p.vacante.reclutador.correo) = LOWER(:correo)",
+            EvaluacionPreseleccion.class)
+            .setParameter("id", idPostulacion)
+            .setParameter("correo", correoReclutador)
+            .getResultStream()
+            .findFirst();
+    }
+
+    public List<Integer> findPostulacionIdsEvaluadasByReclutadorCorreo(String correoReclutador) {
+        return entityManager.createQuery(
+            "SELECT e.postulacion.idPostulacion FROM EvaluacionPreseleccion e " +
+            "WHERE LOWER(e.postulacion.vacante.reclutador.correo) = LOWER(:correo)",
+            Integer.class)
+            .setParameter("correo", correoReclutador)
+            .getResultList();
+    }
     public List<EvaluacionPreseleccion> findTopEvaluaciones(int limite) {
         return entityManager.createQuery(
             "SELECT e FROM EvaluacionPreseleccion e JOIN FETCH e.postulacion p JOIN FETCH p.candidato " +

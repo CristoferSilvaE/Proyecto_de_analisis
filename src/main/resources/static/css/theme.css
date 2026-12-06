@@ -118,6 +118,10 @@ html[data-bs-theme="dark"] .text-dark {
     color: var(--ats-text-strong) !important;
 }
 
+html[data-bs-theme="dark"] .bg-warning.text-dark {
+    color: #0f172a !important;
+}
+
 html[data-bs-theme="dark"] .text-muted {
     color: var(--ats-muted) !important;
 }
