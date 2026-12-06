@@ -1,0 +1,45 @@
+# Perfil de producción (Render + Neon PostgreSQL).
+# Todos los valores sensibles llegan por variables de entorno: no escribas secretos aquí.
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    # Formato: jdbc:postgresql://<host>/<base>?sslmode=require
+    url: ${DATABASE_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 30000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  seed-demo-users: ${SEED_DEMO_USERS:true}
+  demo-credentials-visible: ${DEMO_CREDENTIALS_VISIBLE:false}
+  demo:
+    candidate-email: candidato@test.com
+    candidate-password: Candidato123!
+    recruiter-email: reclutador@test.com
+    recruiter-password: Reclutador123!

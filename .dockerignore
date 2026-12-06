@@ -1,0 +1,9 @@
+target/
+uploads/
+.git/
+.idea/
+.vscode/
+*.iml
+src/main/resources/application-dev.yml
+.env
+.env.*
