@@ -19,29 +19,54 @@
             top: 0;
             z-index: 1030;
             background: linear-gradient(115deg, #14243b 0%, #1e3a5f 58%, #1d4ed8 100%);
-            border-bottom: 1px solid rgba(255,255,255,.12);
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
             box-shadow: 0 8px 24px rgba(15, 23, 42, .16);
             overflow: visible;
         }
+
         .navbar-custom .container,
-        .navbar-custom .navbar-collapse { overflow: visible; }
-        .navbar-custom .navbar-brand { color: #fff !important; letter-spacing: -.02em; }
-        .navbar-custom .navbar-brand .bi { color: #93c5fd !important; }
+        .navbar-custom .navbar-collapse {
+            overflow: visible;
+        }
+
+        .navbar-custom .navbar-brand {
+            color: #fff !important;
+            letter-spacing: -.02em;
+        }
+
+        .navbar-custom .navbar-brand .bi {
+            color: #93c5fd !important;
+        }
+
         .navbar-custom .nav-link {
-            color: rgba(255,255,255,.78);
+            color: rgba(255, 255, 255, .78);
             border-radius: 9px;
             transition: background .18s ease, color .18s ease;
         }
+
         .navbar-custom .nav-link:hover,
-        .navbar-custom .nav-link:focus { color: #fff; background: rgba(255,255,255,.10); }
+        .navbar-custom .nav-link:focus {
+            color: #fff;
+            background: rgba(255, 255, 255, .10);
+        }
+
         .navbar-custom .nav-link.active {
             background: #fff;
             color: #1d4ed8 !important;
-            box-shadow: 0 3px 10px rgba(15,23,42,.14);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, .14);
         }
-        .navbar-custom .navbar-toggler { border-color: rgba(255,255,255,.35); }
-        .navbar-custom .navbar-toggler-icon { filter: brightness(0) invert(1); }
-        .navbar-custom .dropdown-menu { z-index: 1090; }
+
+        .navbar-custom .navbar-toggler {
+            border-color: rgba(255, 255, 255, .35);
+        }
+
+        .navbar-custom .navbar-toggler-icon {
+            filter: brightness(0) invert(1);
+        }
+
+        .navbar-custom .dropdown-menu {
+            z-index: 1090;
+        }
 
         .navbar-brand {
             font-weight: 700;
@@ -184,24 +209,28 @@
             border: 1px dashed #93c5fd;
         }
     </style>
+    <th:block th:replace="~{fragments/tema :: assets}"></th:block>
 </head>
 
 <body>
-
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom py-3">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" th:href="@{/candidato/vacantes}">
                 <i class="bi bi-briefcase-fill text-primary me-2"></i> Canvia ATS
             </a>
-            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#candidateNavbar" aria-controls="candidateNavbar" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
-        <div class="collapse navbar-collapse" id="candidateNavbar">
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse"
+                data-bs-target="#candidateNavbar" aria-controls="candidateNavbar" aria-expanded="false"
+                aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="candidateNavbar">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
-                    <li class="nav-item"><a class="nav-link active" th:href="@{/candidato/vacantes}">Vacantes Disponibles</a></li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/candidato/mis-postulaciones}">Mis Postulaciones</a></li>
-                    
+                    <li class="nav-item"><a class="nav-link active" th:href="@{/candidato/vacantes}">Vacantes
+                            Disponibles</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/candidato/mis-postulaciones}">Mis
+                            Postulaciones</a></li>
                 </ul>
                 <div class="d-flex align-items-center gap-3">
+                    <th:block th:replace="~{fragments/tema :: boton}"></th:block>
                     <div th:replace="~{fragments/notificaciones :: campanita}"></div>
                     <div th:replace="~{fragments/cuenta-candidato :: menu}"></div>
                 </div>
@@ -215,7 +244,8 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
         <div th:if="${perfilError}" class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${perfilError}">No se pudo actualizar el perfil.</span>
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${perfilError}">No se pudo actualizar el
+                perfil.</span>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
         <!-- Alertas -->
@@ -230,8 +260,10 @@
             <span th:switch="${param.error[0]}">
                 <span th:case="'formatoInvalido'">Adjunta un archivo PDF válido de máximo 5 MB.</span>
                 <span th:case="'postulacionDuplicada'">Ya registraste una postulación para esta vacante.</span>
-                <span th:case="'vacanteNoDisponible'">Esta vacante ya no está disponible para recibir postulaciones.</span>
-                <span th:case="'errorPostulacion'">No se pudo completar tu postulación por un error interno. Inténtalo nuevamente; el equipo técnico puede revisar el registro del servidor.</span>
+                <span th:case="'vacanteNoDisponible'">Esta vacante ya no está disponible para recibir
+                    postulaciones.</span>
+                <span th:case="'errorPostulacion'">No se pudo completar tu postulación por un error interno. Inténtalo
+                    nuevamente; el equipo técnico puede revisar el registro del servidor.</span>
                 <span th:case="*">Ocurrió un error con tu postulación. Verifica los datos e inténtalo nuevamente.</span>
             </span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -262,7 +294,8 @@
                     <label class="form-label text-muted small fw-bold">Área de Especialidad</label>
                     <select class="form-select" name="area">
                         <option value="">Todas las áreas</option>
-                        <option value="Desarrollo Backend" th:selected="${areaFiltro == 'Desarrollo Backend'}">Desarrollo Backend</option>
+                        <option value="Desarrollo Backend" th:selected="${areaFiltro == 'Desarrollo Backend'}">
+                            Desarrollo Backend</option>
                         <option value="Cloud" th:selected="${areaFiltro == 'Cloud'}">Cloud & DevOps</option>
                         <option value="QA" th:selected="${areaFiltro == 'QA'}">QA Automation</option>
                     </select>
@@ -285,9 +318,17 @@
             <div class="d-flex justify-content-between align-items-center mt-4 quick-filters">
                 <div>
                     <span class="text-muted small fw-bold me-2">FILTROS RÁPIDOS:</span>
-                    <a class="badge rounded-pill text-decoration-none" th:classappend="${filtroRapido == 'todas'} ? ' active' : ''" th:href="@{/candidato/vacantes}">Todas</a>
-                    <a class="badge rounded-pill text-decoration-none" th:classappend="${filtroRapido == 'remoto'} ? ' active' : ''" th:href="@{/candidato/vacantes(modalidad='Remoto', filtro='remoto')}"><i class="bi bi-laptop"></i> 100% Remoto</a>
-                    <a class="badge rounded-pill text-decoration-none" th:classappend="${filtroRapido == 'urgentes'} ? ' active' : ''" th:href="@{/candidato/vacantes(filtro='urgentes')}"><i class="bi bi-fire"></i> Vacantes Urgentes</a>
+                    <a class="badge rounded-pill text-decoration-none"
+                        th:classappend="${filtroRapido == 'todas'} ? ' active' : ''"
+                        th:href="@{/candidato/vacantes}">Todas</a>
+                    <a class="badge rounded-pill text-decoration-none"
+                        th:classappend="${filtroRapido == 'remoto'} ? ' active' : ''"
+                        th:href="@{/candidato/vacantes(modalidad='Remoto', filtro='remoto')}"><i
+                            class="bi bi-laptop"></i> 100% Remoto</a>
+                    <a class="badge rounded-pill text-decoration-none"
+                        th:classappend="${filtroRapido == 'urgentes'} ? ' active' : ''"
+                        th:href="@{/candidato/vacantes(filtro='urgentes')}"><i class="bi bi-fire"></i> Vacantes
+                        Urgentes</a>
                 </div>
                 <div class="text-muted small"><i class="bi bi-briefcase me-1"></i> <span
                         th:text="${#lists.size(vacantes)}"></span> vacantes disponibles</div>
@@ -300,9 +341,14 @@
                     class="badge bg-light text-dark border ms-2 fw-normal">Perú & LATAM</span></h5>
             <div class="d-flex align-items-center">
                 <span class="text-muted small me-2">Ordenar por:</span>
-                <select class="form-select form-select-sm border-0 bg-transparent fw-bold" style="width: auto;" onchange="window.location.href=this.value">
-                    <option th:selected="${orden == 'recientes'}" th:value="@{/candidato/vacantes(orden='recientes',filtro=${filtroRapido})}">Más recientes</option>
-                    <option th:selected="${orden == 'cierre'}" th:value="@{/candidato/vacantes(orden='cierre',filtro=${filtroRapido})}">Próximas a cerrar</option>
+                <select class="form-select form-select-sm border-0 bg-transparent fw-bold" style="width: auto;"
+                    onchange="window.location.href=this.value">
+                    <option th:selected="${orden == 'recientes'}"
+                        th:value="@{/candidato/vacantes(orden='recientes',filtro=${filtroRapido})}">Más recientes
+                    </option>
+                    <option th:selected="${orden == 'cierre'}"
+                        th:value="@{/candidato/vacantes(orden='cierre',filtro=${filtroRapido})}">Próximas a cerrar
+                    </option>
                 </select>
             </div>
         </div>
@@ -352,8 +398,11 @@
                             <i class="bi bi-clock me-1"></i> Cierra pronto
                         </div>
                         <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal"
-                            th:disabled="${vacantesPostuladas.contains(vacante.idVacante)}" th:data-bs-target="'#postularModal' + ${vacante.idVacante}">
-                            <span th:text="${vacantesPostuladas.contains(vacante.idVacante)} ? 'Ya postulaste' : 'Postular Ahora'">Postular Ahora</span> <i class="bi bi-arrow-right ms-1"></i>
+                            th:disabled="${vacantesPostuladas.contains(vacante.idVacante)}"
+                            th:data-bs-target="'#postularModal' + ${vacante.idVacante}">
+                            <span
+                                th:text="${vacantesPostuladas.contains(vacante.idVacante)} ? 'Ya postulaste' : 'Postular Ahora'">Postular
+                                Ahora</span> <i class="bi bi-arrow-right ms-1"></i>
                         </button>
                     </div>
                 </div>
@@ -418,16 +467,31 @@
                 <p class="text-muted mb-0 small">Únete a nuestra base de talento proactivo. Nuestros algoritmos ATS te
                     recomendarán vacantes afines a tu stack.</p>
             </div>
-            <button type="button" class="btn btn-outline-primary bg-white fw-bold" data-bs-toggle="modal" data-bs-target="#modalTalentPool"><i class="bi bi-person-lines-fill me-2"></i>Dejar CV en Base de Talento</button>
+            <button type="button" class="btn btn-outline-primary bg-white fw-bold" data-bs-toggle="modal"
+                data-bs-target="#modalTalentPool"><i class="bi bi-person-lines-fill me-2"></i>Dejar CV en Base de
+                Talento</button>
         </div>
     </div>
-    <div class="modal fade" id="modalTalentPool" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">Agregar CV a la base de talento</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-      <form th:action="@{/candidato/talent-pool}" method="post" enctype="multipart/form-data"><div class="modal-body">
-        <p class="text-muted small">Tu CV quedará disponible para futuras oportunidades. PDF de máximo 5 MB.</p>
-        <input class="form-control" type="file" name="archivoCv" accept="application/pdf" required>
-      </div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" type="submit">Guardar CV</button></div></form>
-    </div></div></div>
+    <div class="modal fade" id="modalTalentPool" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agregar CV a la base de talento</h5><button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/candidato/talent-pool}" method="post" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <p class="text-muted small">Tu CV quedará disponible para futuras oportunidades. PDF de máximo 5
+                            MB.</p>
+                        <input class="form-control" type="file" name="archivoCv" accept="application/pdf" required>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-light"
+                            data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary"
+                            type="submit">Guardar CV</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Script para validación y efecto de carga al subir el PDF -->
     <script>

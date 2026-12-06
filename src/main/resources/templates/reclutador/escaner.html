@@ -24,11 +24,11 @@
 
         /* Sidebar Fijo */
         .sidebar {
-            
+
             position: relative;
             z-index: 1035;
             overflow: visible;
-position: relative;
+            position: relative;
             z-index: 1035;
             overflow: visible;
             width: 260px;
@@ -107,11 +107,11 @@ position: relative;
 
         /* Content Area */
         .main-content {
-            
+
             min-width: 0;
             position: relative;
             overflow-x: visible;
-flex-grow: 1;
+            flex-grow: 1;
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -128,8 +128,8 @@ flex-grow: 1;
             background: linear-gradient(110deg, #14243b 0%, #1e3a5f 58%, #1d4ed8 100%);
             color: #fff;
             padding: .8rem clamp(1rem, 2vw, 2rem);
-            border-bottom: 1px solid rgba(255,255,255,.12);
-            box-shadow: 0 8px 24px rgba(15,23,42,.16);
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .16);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -137,20 +137,42 @@ flex-grow: 1;
             overflow: visible;
             flex-shrink: 0;
         }
-        .topbar h5 { color: #fff; }
-        .topbar .text-muted { color: rgba(255,255,255,.72) !important; }
+
+        .topbar h5 {
+            color: #fff;
+        }
+
+        .topbar .text-muted {
+            color: rgba(255, 255, 255, .72) !important;
+        }
+
         .topbar .search-box input {
             color: #172033;
             background: #fff;
-            border: 1px solid rgba(255,255,255,.28);
+            border: 1px solid rgba(255, 255, 255, .28);
             border-radius: 9px;
             min-height: 38px;
         }
-        .topbar .dropdown-menu { z-index: 1090; }
-        .topbar .btn-light { color: #1e3a5f; background: #fff; border-color: rgba(255,255,255,.7); }
+
+        .topbar .dropdown-menu {
+            z-index: 1090;
+        }
+
+        .topbar .btn-light {
+            color: #1e3a5f;
+            background: #fff;
+            border-color: rgba(255, 255, 255, .7);
+        }
+
         @media (max-width: 767.98px) {
-            .topbar { padding: .7rem 1rem; flex-wrap: wrap; }
-            .topbar .search-box input { width: min(62vw, 300px); }
+            .topbar {
+                padding: .7rem 1rem;
+                flex-wrap: wrap;
+            }
+
+            .topbar .search-box input {
+                width: min(62vw, 300px);
+            }
         }
 
         .search-box input {
@@ -185,6 +207,7 @@ flex-grow: 1;
             color: white;
         }
     </style>
+    <th:block th:replace="~{fragments/tema :: assets}"></th:block>
 </head>
 
 <body>
@@ -207,12 +230,13 @@ flex-grow: 1;
                 <a th:href="@{/reclutador/candidatos}" class="menu-item"><i class="bi bi-people"></i> Base de
                     Candidatos</a>
 
-                <a th:href="@{/reclutador/escaner}" class="menu-item active"><i class="bi bi-upc-scan"></i> Escáner ATS &
+                <a th:href="@{/reclutador/escaner}" class="menu-item active"><i class="bi bi-upc-scan"></i> Escáner ATS
+                    &
                     Scoring</a>
 
                 <a th:href="@{/reclutador/entrevistas}" class="menu-item"><i class="bi bi-camera-video"></i> Entrevistas
                     Técnicas</a>
-                
+
             </div>
 
             <div class="sidebar-footer">
@@ -224,8 +248,10 @@ flex-grow: 1;
             <header class="topbar">
                 <h5 class="mb-0 fw-bold">Módulo de IA y Parsing Semántico</h5>
                 <div class="d-flex align-items-center gap-3">
+                    <th:block th:replace="~{fragments/tema :: boton}"></th:block>
                     <div th:replace="~{fragments/notificaciones :: campanita}"></div>
-                    <div class="fw-bold small">[[${usuarioActual != null ? usuarioActual.nombres + ' ' + usuarioActual.apellidos : 'Reclutador'}]]</div>
+                    <div class="fw-bold small">[[${usuarioActual != null ? usuarioActual.nombres + ' ' +
+                        usuarioActual.apellidos : 'Reclutador'}]]</div>
                 </div>
             </header>
 
@@ -238,10 +264,13 @@ flex-grow: 1;
 
                 <div th:if="${param.error}" class="alert alert-danger border-0">
                     <span th:switch="${param.error[0]}">
-                        <span th:case="'postulacionYaEvaluada'">Esta postulación ya fue evaluada o cambió de estado.</span>
-                        <span th:case="'cvNoLegible'">No se pudo extraer texto del PDF. Verifica que no esté dañado o escaneado como imagen.</span>
+                        <span th:case="'postulacionYaEvaluada'">Esta postulación ya fue evaluada o cambió de
+                            estado.</span>
+                        <span th:case="'cvNoLegible'">No se pudo extraer texto del PDF. Verifica que no esté dañado o
+                            escaneado como imagen.</span>
                         <span th:case="'postulacionNoEncontrada'">La postulación no existe.</span>
-                        <span th:case="*">No se pudo completar la evaluación ATS. Revisa el registro de la aplicación.</span>
+                        <span th:case="*">No se pudo completar la evaluación ATS. Revisa el registro de la
+                            aplicación.</span>
                     </span>
                 </div>
                 <div class="d-flex justify-content-between align-items-end mb-4">
@@ -297,7 +326,10 @@ flex-grow: 1;
                                         </button>
                                     </form>
 
-                                    <a th:unless="${postulacion.estado.nombre == 'RECIBIDA'}" th:href="@{/reclutador/escaner/{id}(id=${postulacion.idPostulacion})}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold"><i class="bi bi-eye me-1"></i> Ver resultado</a>
+                                    <a th:unless="${postulacion.estado.nombre == 'RECIBIDA'}"
+                                        th:href="@{/reclutador/escaner/{id}(id=${postulacion.idPostulacion})}"
+                                        class="btn btn-outline-primary btn-sm rounded-pill fw-bold"><i
+                                            class="bi bi-eye me-1"></i> Ver resultado</a>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(postulaciones)}">
