@@ -28,3 +28,10 @@ spring:
           auth: true
           starttls:
             enable: true
+app:
+  demo-credentials-visible: true
+  demo:
+    candidate-email: candidato@test.com
+    candidate-password: "Candidato123!"
+    recruiter-email: reclutador@test.com
+    recruiter-password: "Reclutador123!"
