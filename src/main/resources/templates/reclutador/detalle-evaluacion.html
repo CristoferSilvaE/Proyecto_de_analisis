@@ -192,7 +192,7 @@
             <span
               class="badge rounded-pill px-3 py-2"
               th:classappend="${evaluacion.resultado == 'PRESELECCIONADO' ? ' bg-success' : (evaluacion.resultado == 'VERIFICACION_MANUAL' ? ' bg-warning text-dark' : ' bg-danger')}"
-              th:text="${evaluacion.resultado == 'VERIFICACION_MANUAL' ? 'VERIFICACION ANUAL' : evaluacion.resultado}"
+              th:text="${evaluacion.resultado == 'VERIFICACION_MANUAL' ? 'VERIFICACIÓN MANUAL' : evaluacion.resultado}"
               >PRESELECCIONADO</span
             >
           </div>
@@ -340,7 +340,7 @@
         <h3 class="h5 fw-bold mb-1"><i class="bi bi-person-check me-2 text-primary"></i>Decisión del reclutador</h3>
         <p class="text-muted small mb-2">
             Revisa el CV original y confirma si corresponde al candidato. Si todavía tienes dudas,
-            no selecciones ninguna opción: la postulación permanecerá¡ pendiente.
+            no selecciones ninguna opción: la postulación permanecerá pendiente.
         </p>
         <a th:href="@{/reclutador/cv/{id}(id=${evaluacion.postulacion.curriculum.idCurriculum})}"
            target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
@@ -350,7 +350,7 @@
     <div class="d-flex flex-wrap gap-2">
         <form th:action="@{/reclutador/escaner/{id}/decision-manual(id=${evaluacion.postulacion.idPostulacion})}"
               method="post" class="m-0"
-              onsubmit="return confirm('Â¿Confirmas que revisaste el CV y deseas preseleccionar al candidato?');">
+              onsubmit="return confirm('¿Confirmas que revisaste el CV y deseas preseleccionar al candidato?');">
             <input type="hidden" name="decision" value="PRESELECCIONAR">
             <button type="submit" class="btn btn-success fw-semibold">
                 <i class="bi bi-check-circle me-1"></i> Preseleccionar
@@ -358,7 +358,7 @@
         </form>
         <form th:action="@{/reclutador/escaner/{id}/decision-manual(id=${evaluacion.postulacion.idPostulacion})}"
               method="post" class="m-0"
-              onsubmit="return confirm('Â¿Estas seguro de descartar esta postulacion?');">
+              onsubmit="return confirm('¿Estás seguro de descartar esta postulación?');">
             <input type="hidden" name="decision" value="DESCARTAR">
             <button type="submit" class="btn btn-outline-danger fw-semibold">
                 <i class="bi bi-x-circle me-1"></i> Descartar
