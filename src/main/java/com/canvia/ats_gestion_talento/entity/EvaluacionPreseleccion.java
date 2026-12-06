@@ -7,9 +7,16 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.Check;
 
 @Entity
-@Table(name = "evaluacion_preseleccion")
+@Table(
+    name = "evaluacion_preseleccion",
+    check = @CheckConstraint(
+        name = "chk_evaluacion_resultado",
+        constraint = "resultado IN ('PENDIENTE', 'PRESELECCIONADO', 'DESCARTADO', 'VERIFICACION_MANUAL')"
+    )
+)
 @Getter
 @Setter
 @NoArgsConstructor

@@ -226,3 +226,27 @@ Asegúrate de que `src/main/resources/application-dev.yml` no aparezca entre los
 ---
 
 **Canvia ATS — Proyecto de Gestión de Reclutamiento y Selección de Talento TI.**
+
+## 11. Despliegue en producción (Neon + Render)
+
+La rama `deploy/render` ejecuta la aplicación con el perfil `prod` (`application-prod.yml`) sobre PostgreSQL en [Neon](https://neon.tech) y la publica en [Render](https://render.com) con Docker.
+
+1. **Neon**: crea un proyecto y una base `gestion_talento_ti`. Copia el host, usuario y contraseña de la cadena de conexión.
+2. **Render**: *New → Blueprint*, elige este repositorio (usa `render.yaml`) y completa las variables:
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | `jdbc:postgresql://<host-neon>/gestion_talento_ti?sslmode=require` |
+| `DB_USERNAME` / `DB_PASSWORD` | Usuario y contraseña de Neon |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | Cuenta Gmail y contraseña de aplicación (opcional) |
+
+Hibernate crea las tablas al arrancar (`ddl-auto: update`) y se cargan los usuarios y vacantes demo.
+
+Notas del plan gratuito de Render: el servicio se suspende tras 15 minutos sin tráfico (el primer acceso tarda ~1 minuto) y el disco es efímero, por lo que los CV subidos a `uploads/cvs` se pierden en cada redeploy. Los datos de la base en Neon sí persisten.
+
+Prueba local de la imagen:
+
+```bash
+docker build -t canvia-ats .
+docker run -p 8080:8080 -e DATABASE_URL=... -e DB_USERNAME=... -e DB_PASSWORD=... canvia-ats
+```

@@ -25,11 +25,11 @@
         }
 
         .sidebar {
-            
+
             position: relative;
             z-index: 1035;
             overflow: visible;
-position: relative;
+            position: relative;
             z-index: 1035;
             overflow: visible;
             width: 260px;
@@ -112,11 +112,11 @@ position: relative;
         }
 
         .main-content {
-            
+
             min-width: 0;
             position: relative;
             overflow-x: visible;
-flex-grow: 1;
+            flex-grow: 1;
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -132,8 +132,8 @@ flex-grow: 1;
             background: linear-gradient(110deg, #14243b 0%, #1e3a5f 58%, #1d4ed8 100%);
             color: #fff;
             padding: .8rem clamp(1rem, 2vw, 2rem);
-            border-bottom: 1px solid rgba(255,255,255,.12);
-            box-shadow: 0 8px 24px rgba(15,23,42,.16);
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .16);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -141,20 +141,42 @@ flex-grow: 1;
             overflow: visible;
             flex-shrink: 0;
         }
-        .topbar h5 { color: #fff; }
-        .topbar .text-muted { color: rgba(255,255,255,.72) !important; }
+
+        .topbar h5 {
+            color: #fff;
+        }
+
+        .topbar .text-muted {
+            color: rgba(255, 255, 255, .72) !important;
+        }
+
         .topbar .search-box input {
             color: #172033;
             background: #fff;
-            border: 1px solid rgba(255,255,255,.28);
+            border: 1px solid rgba(255, 255, 255, .28);
             border-radius: 9px;
             min-height: 38px;
         }
-        .topbar .dropdown-menu { z-index: 1090; }
-        .topbar .btn-light { color: #1e3a5f; background: #fff; border-color: rgba(255,255,255,.7); }
+
+        .topbar .dropdown-menu {
+            z-index: 1090;
+        }
+
+        .topbar .btn-light {
+            color: #1e3a5f;
+            background: #fff;
+            border-color: rgba(255, 255, 255, .7);
+        }
+
         @media (max-width: 767.98px) {
-            .topbar { padding: .7rem 1rem; flex-wrap: wrap; }
-            .topbar .search-box input { width: min(62vw, 300px); }
+            .topbar {
+                padding: .7rem 1rem;
+                flex-wrap: wrap;
+            }
+
+            .topbar .search-box input {
+                width: min(62vw, 300px);
+            }
         }
 
         .content-card {
@@ -198,6 +220,7 @@ flex-grow: 1;
             color: white;
         }
     </style>
+    <th:block th:replace="~{fragments/tema :: assets}"></th:block>
 </head>
 
 <body>
@@ -221,7 +244,7 @@ flex-grow: 1;
                     Scoring</a>
                 <a th:href="@{/reclutador/entrevistas}" class="menu-item active"><i class="bi bi-camera-video"></i>
                     Entrevistas Técnicas</a>
-                
+
             </div>
 
             <div class="sidebar-footer">
@@ -234,6 +257,7 @@ flex-grow: 1;
             <header class="topbar">
                 <h5 class="mb-0 fw-bold">Entrevistas y Selección</h5>
                 <div class="d-flex align-items-center gap-3">
+                    <th:block th:replace="~{fragments/tema :: boton}"></th:block>
                     <div th:replace="~{fragments/notificaciones :: campanita}"></div>
                 </div>
             </header>
@@ -263,7 +287,8 @@ flex-grow: 1;
                                 proceso</h6>
                             <small class="text-muted">Preseleccionados por el ATS o con entrevistas en curso</small>
                         </div>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3"
+                        <span
+                            class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3"
                             th:text="${#lists.size(postulaciones)} + ' candidatos'">0 candidatos</span>
                     </div>
 
@@ -330,7 +355,8 @@ flex-grow: 1;
                                 entrevistas</h6>
                             <small class="text-muted">Ordenadas por fecha</small>
                         </div>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3"
+                        <span
+                            class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3"
                             th:text="${#lists.size(entrevistas)} + ' entrevistas'">0 entrevistas</span>
                     </div>
 
@@ -367,19 +393,22 @@ flex-grow: 1;
                                         <i class="bi"
                                             th:classappend="${entrevista.modalidad == 'VIRTUAL'} ? 'bi-camera-video' : 'bi-building'"></i>
                                         [[${entrevista.modalidad}]]
-                                        <a th:if="${entrevista.enlaceReunion != null}" th:href="${entrevista.enlaceReunion}"
-                                            target="_blank" rel="noopener" class="ms-1 text-decoration-none">
+                                        <a th:if="${entrevista.enlaceReunion != null}"
+                                            th:href="${entrevista.enlaceReunion}" target="_blank" rel="noopener"
+                                            class="ms-1 text-decoration-none">
                                             <i class="bi bi-box-arrow-up-right"></i> Enlace</a>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge estado-badge px-3 py-2 rounded-pill" th:text="${entrevista.estado}"
+                                    <span class="badge estado-badge px-3 py-2 rounded-pill"
+                                        th:text="${entrevista.estado}"
                                         th:classappend="${entrevista.estado == 'REALIZADA'} ? 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'
                                             : (${entrevista.estado == 'CANCELADA'} ? 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'
                                             : 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25')">ESTADO</span>
                                     <div class="text-muted small mt-1 text-truncate" style="max-width: 220px;"
-                                        th:if="${entrevista.observaciones != null}" th:text="${entrevista.observaciones}"
-                                        th:title="${entrevista.observaciones}">obs</div>
+                                        th:if="${entrevista.observaciones != null}"
+                                        th:text="${entrevista.observaciones}" th:title="${entrevista.observaciones}">obs
+                                    </div>
                                 </td>
                                 <td class="text-end pe-4">
                                     <th:block th:if="${activa}">
@@ -388,11 +417,12 @@ flex-grow: 1;
                                             th:data-id="${entrevista.idEntrevista}"
                                             th:data-enlace="${entrevista.enlaceReunion}">
                                             <i class="bi bi-calendar-event"></i></button>
-                                        <button type="button" class="action-btn text-success" title="Marcar como realizada"
-                                            data-bs-toggle="modal" data-bs-target="#modalRealizada"
-                                            th:data-id="${entrevista.idEntrevista}">
+                                        <button type="button" class="action-btn text-success"
+                                            title="Marcar como realizada" data-bs-toggle="modal"
+                                            data-bs-target="#modalRealizada" th:data-id="${entrevista.idEntrevista}">
                                             <i class="bi bi-check2-circle"></i></button>
-                                        <form th:action="@{/reclutador/entrevistas/{id}/cancelar(id=${entrevista.idEntrevista})}"
+                                        <form
+                                            th:action="@{/reclutador/entrevistas/{id}/cancelar(id=${entrevista.idEntrevista})}"
                                             method="post" class="d-inline"
                                             onsubmit="return confirm('¿Cancelar esta entrevista?');">
                                             <button type="submit" class="action-btn text-danger" title="Cancelar">
@@ -469,7 +499,8 @@ flex-grow: 1;
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
                         <button type="submit" class="btn btn-primary fw-bold">Confirmar programación</button>
                     </div>
                 </form>
@@ -520,7 +551,8 @@ flex-grow: 1;
                             placeholder="Fundamento de la decisión, feedback para el candidato..."></textarea>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
                         <button type="submit" class="btn btn-dark fw-bold">Registrar resultado</button>
                     </div>
                 </form>
@@ -549,7 +581,8 @@ flex-grow: 1;
                             placeholder="Déjalo vacío para mantener el actual">
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
                         <button type="submit" class="btn btn-primary fw-bold">Reprogramar y notificar</button>
                     </div>
                 </form>
@@ -574,7 +607,8 @@ flex-grow: 1;
                             placeholder="Desempeño técnico, habilidades blandas, recomendación..."></textarea>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
                         <button type="submit" class="btn btn-success fw-bold">Guardar</button>
                     </div>
                 </form>

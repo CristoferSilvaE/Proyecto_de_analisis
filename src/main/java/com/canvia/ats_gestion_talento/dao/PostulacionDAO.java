@@ -44,6 +44,22 @@ public class PostulacionDAO extends BaseDAO<Postulacion> {
             Postulacion.class).setParameter("estados", estados).getResultList();
     }
 
+    public List<Postulacion> findByReclutadorCorreoAndEstadoNombreIn(
+            String correoReclutador, List<String> estados) {
+        if (correoReclutador == null || correoReclutador.isBlank()
+                || estados == null || estados.isEmpty()) {
+            return List.of();
+        }
+        return entityManager.createQuery(
+            "SELECT p FROM Postulacion p JOIN FETCH p.estado JOIN FETCH p.candidato " +
+            "JOIN FETCH p.vacante JOIN FETCH p.curriculum " +
+            "WHERE LOWER(p.vacante.reclutador.correo) = LOWER(:correo) " +
+            "AND p.estado.nombre IN :estados ORDER BY p.fechaPostulacion DESC",
+            Postulacion.class)
+            .setParameter("correo", correoReclutador)
+            .setParameter("estados", estados)
+            .getResultList();
+    }
     public boolean existsCvForReclutador(Integer idCv, String correoReclutador) {
         Long total = entityManager.createQuery(
             "SELECT COUNT(p) FROM Postulacion p WHERE p.curriculum.idCurriculum = :cv AND LOWER(p.vacante.reclutador.correo) = LOWER(:correo)",

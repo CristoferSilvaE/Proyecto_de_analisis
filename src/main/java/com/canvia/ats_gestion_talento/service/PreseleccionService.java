@@ -46,9 +46,101 @@ public class PreseleccionService {
     public java.util.Optional<EvaluacionPreseleccion> buscarPorPostulacion(Integer idPostulacion) {
         return evaluacionDAO.findByPostulacionIdPostulacion(idPostulacion);
     }
+    public java.util.Optional<EvaluacionPreseleccion> buscarPorPostulacionYReclutador(
+            Integer idPostulacion, String correoReclutador) {
+        return evaluacionDAO.findByPostulacionIdPostulacionAndReclutadorCorreo(
+            idPostulacion, correoReclutador);
+    }
+
+    public java.util.Set<Integer> idsPostulacionesEvaluadas(String correoReclutador) {
+        return new java.util.HashSet<>(
+            evaluacionDAO.findPostulacionIdsEvaluadasByReclutadorCorreo(correoReclutador));
+    }
 
     public List<DetalleEvaluacion> listarDetalles(Integer idEvaluacion) {
         return detalleDAO.findByEvaluacionIdEvaluacion(idEvaluacion);
+    }
+
+    @Transactional
+    public EvaluacionPreseleccion resolverDecisionManual(
+            Integer idPostulacion, String decision, String correoReclutador) {
+
+        Postulacion postulacion = postulacionDAO.findById(idPostulacion)
+            .orElseThrow(() -> new IllegalArgumentException("No se encontro la postulacion."));
+
+        Usuario reclutador = usuarioDAO.findByCorreo(correoReclutador)
+            .filter(u -> "RECLUTADOR".equalsIgnoreCase(u.getRol()))
+            .filter(u -> "ACTIVO".equalsIgnoreCase(u.getEstado()))
+            .orElseThrow(() -> new IllegalArgumentException("No se encontro un reclutador activo."));
+
+        if (postulacion.getVacante().getReclutador() == null
+                || !postulacion.getVacante().getReclutador().getIdUsuario().equals(reclutador.getIdUsuario())) {
+            throw new IllegalArgumentException("Esta postulacion no pertenece a una vacante de tu propiedad.");
+        }
+
+        EvaluacionPreseleccion evaluacion = evaluacionDAO.findByPostulacionIdPostulacion(idPostulacion)
+            .orElseThrow(() -> new IllegalArgumentException("La postulacion todavia no tiene evaluacion ATS."));
+
+        if (evaluacion.getReclutador() == null
+                || !evaluacion.getReclutador().getIdUsuario().equals(reclutador.getIdUsuario())) {
+            throw new IllegalArgumentException("No puedes modificar una evaluacion realizada por otro reclutador.");
+        }
+
+        if (!"VERIFICACION_MANUAL".equalsIgnoreCase(evaluacion.getResultado())) {
+            throw new IllegalStateException("Esta evaluacion ya tiene una decision o no requiere verificacion manual.");
+        }
+
+        if (postulacion.getEstado() == null
+                || !"RECIBIDA".equalsIgnoreCase(postulacion.getEstado().getNombre())) {
+            throw new IllegalStateException("La postulacion ya cambio de estado y no puede resolverse nuevamente.");
+        }
+
+        String decisionNormalizada = decision == null ? "" : decision.trim().toUpperCase(Locale.ROOT);
+        String nuevoEstado;
+
+        if ("PRESELECCIONAR".equals(decisionNormalizada)) {
+            nuevoEstado = "PRESELECCIONADO";
+        } else if ("DESCARTAR".equals(decisionNormalizada)) {
+            nuevoEstado = "DESCARTADO";
+        } else {
+            throw new IllegalArgumentException("La decision indicada no es valida.");
+        }
+
+        String observacionDecision = "Decision manual del reclutador " + reclutador.getCorreo()
+            + ": " + nuevoEstado + ". El reclutador reviso el CV y confirmo la decision.";
+
+        String observacionesActuales = evaluacion.getObservaciones() == null
+            ? "" : evaluacion.getObservaciones().trim();
+        evaluacion.setResultado(nuevoEstado);
+        evaluacion.setObservaciones((observacionesActuales + " DECISION_MANUAL: " + observacionDecision).trim());
+        evaluacionDAO.save(evaluacion);
+
+        historialService.cambiarEstado(postulacion, nuevoEstado, reclutador, observacionDecision);
+
+        String asunto = "Decision de seleccion: " + nuevoEstado + " - " + postulacion.getVacante().getTitulo();
+        if (asunto.length() > 150) {
+            asunto = asunto.substring(0, 150);
+        }
+
+        String mensaje;
+        if ("PRESELECCIONADO".equals(nuevoEstado)) {
+            mensaje = "Hola " + postulacion.getCandidato().getNombres()
+                + ", el equipo de seleccion reviso manualmente tu documentacion y decidio preseleccionarte "
+                + "para la vacante \"" + postulacion.getVacante().getTitulo()
+                + "\". Continuaras a la siguiente etapa del proceso.";
+        } else {
+            mensaje = "Hola " + postulacion.getCandidato().getNombres()
+                + ", despues de revisar manualmente tu documentacion, el equipo de seleccion decidio "
+                + "no continuar con tu postulacion a la vacante \"" + postulacion.getVacante().getTitulo() + "\".";
+        }
+
+        notificacionService.registrarYEnviarNotificacion(
+            postulacion.getCandidato(), postulacion, "ATS", asunto, mensaje);
+
+        log.info("Decision manual {} registrada para postulacion {} por {}",
+            nuevoEstado, idPostulacion, reclutador.getCorreo());
+
+        return evaluacion;
     }
 
     @Transactional

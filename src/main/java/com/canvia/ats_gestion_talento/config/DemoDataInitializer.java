@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
-@Profile("dev")
+@Profile({"dev", "prod"})
 @ConditionalOnProperty(name = "app.seed-demo-users", havingValue = "true")
 public class DemoDataInitializer implements CommandLineRunner {
 
@@ -68,11 +68,25 @@ public class DemoDataInitializer implements CommandLineRunner {
             vacante.setModalidad(vacantes.size() % 2 == 0 ? "Remoto" : "Híbrido");
             vacante.setEstado("PUBLICADA");
             vacante.setFechaPublicacion(java.time.LocalDate.now());
-            vacante.setFechaCierre(java.time.LocalDate.now().plusDays(vacantes.size() % 2 == 0 ? 5 : 30));
+            vacante.setFechaCierre(java.time.LocalDate.now().plusDays(14));
             entityManager.persist(vacante);
             entityManager.flush();
             crearCriterios(vacante, datos[2]);
             vacantes.add(vacante);
+        }
+
+        // Renovar fechas de cierre de vacantes de demostración.
+        java.time.LocalDate fechaMinima = java.time.LocalDate.now().plusDays(7);
+        java.time.LocalDate nuevaFechaCierre = java.time.LocalDate.now().plusDays(14);
+
+        for (Vacante vacante : vacantes) {
+            if (vacante.getTitulo() != null
+                    && vacante.getTitulo().contains("Prueba ATS")
+                    && (vacante.getFechaCierre() == null
+                        || vacante.getFechaCierre().isBefore(fechaMinima))) {
+
+                vacante.setFechaCierre(nuevaFechaCierre);
+            }
         }
 
         for (Vacante vacante : vacantes) {
