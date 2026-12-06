@@ -59,16 +59,21 @@ public class PanelReclutadorController {
   }
 
   @GetMapping("/escaner")
-  public String verEscanerAtsGlobal(Model model) {
-    model.addAttribute("postulaciones", postulacionService.listarPendientesAts());
+  public String verEscanerAtsGlobal(Principal principal, Model model) {
+    String correoReclutador = principal.getName();
+    model.addAttribute("postulaciones",
+        postulacionService.listarPendientesAts(correoReclutador));
+    model.addAttribute("idsEvaluados",
+        preseleccionService.idsPostulacionesEvaluadas(correoReclutador));
     return "reclutador/escaner";
   }
 
   @GetMapping("/escaner/{idPostulacion}")
   public String verDetalleEvaluacion(
-      @PathVariable Integer idPostulacion, Model model, RedirectAttributes redirect) {
+      @PathVariable Integer idPostulacion, Principal principal,
+      Model model, RedirectAttributes redirect) {
     Optional<EvaluacionPreseleccion> evaluacion =
-        preseleccionService.buscarPorPostulacion(idPostulacion);
+        preseleccionService.buscarPorPostulacionYReclutador(idPostulacion, principal.getName());
     if (evaluacion.isEmpty()) {
       redirect.addFlashAttribute("error", "La postulación todavía no tiene evaluación ATS.");
       return "redirect:/reclutador/escaner";
@@ -77,6 +82,24 @@ public class PanelReclutadorController {
     model.addAttribute(
         "detalles", preseleccionService.listarDetalles(evaluacion.get().getIdEvaluacion()));
     return "reclutador/detalle-evaluacion";
+  }
+
+  @PostMapping("/escaner/{idPostulacion}/decision-manual")
+  public String resolverDecisionManual(
+      @PathVariable Integer idPostulacion,
+      @RequestParam("decision") String decision,
+      Principal principal,
+      RedirectAttributes redirect) {
+    try {
+      preseleccionService.resolverDecisionManual(idPostulacion, decision, principal.getName());
+      redirect.addFlashAttribute("exito", "La decision manual se registro correctamente.");
+    } catch (IllegalArgumentException | IllegalStateException e) {
+      redirect.addFlashAttribute("error", e.getMessage());
+    } catch (Exception e) {
+      log.error("No se pudo registrar la decision manual para la postulacion {}", idPostulacion, e);
+      redirect.addFlashAttribute("error", "No se pudo registrar la decision manual. Intentalo nuevamente.");
+    }
+    return "redirect:/reclutador/escaner/" + idPostulacion;
   }
 
   @PostMapping("/evaluar/{idPostulacion}")

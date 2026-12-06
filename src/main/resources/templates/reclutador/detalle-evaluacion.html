@@ -1,70 +1,379 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Informe ATS | Canvia ATS</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-<style>
-:root{--navy:#17243a;--blue:#2563eb;--muted:#64748b;--line:#e7edf5}
-body{background:#f4f7fb;color:#172033;font-family:"Segoe UI",system-ui,sans-serif}
-.topbar{background:var(--navy)}
-.report-card{border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 12px 32px rgba(15,23,42,.06)}
-.eyebrow{color:var(--blue);font-size:.76rem;font-weight:800;letter-spacing:.08em}
-.score-value{font-size:3.4rem;line-height:1;font-weight:850;letter-spacing:-.05em;color:#1769aa}
-.score-track{height:10px;background:#e9eff7;border-radius:99px;overflow:hidden}
-.score-track>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#16a34a)}
-.metric{border:1px solid var(--line);border-radius:14px;padding:1rem;height:100%}
-.metric-label{color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.metric-value{font-size:1.45rem;font-weight:800;margin-top:.25rem}
-.table thead th{color:#64748b;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;border-bottom-color:var(--line)}
-.table td{padding-top:.9rem;padding-bottom:.9rem;border-color:#edf1f6}
-.criterion-bar{height:6px;width:100%;background:#edf1f6;border-radius:99px;overflow:hidden}
-.criterion-bar span{display:block;height:100%;background:#2563eb;border-radius:99px}
-@media print{.no-print{display:none!important}body{background:#fff}.report-card{box-shadow:none}}
-</style></head>
-<body>
-<nav class="navbar navbar-dark topbar no-print"><div class="container">
-<a class="navbar-brand fw-bold" th:href="@{/reclutador/dashboard}"><i class="bi bi-briefcase-fill me-2"></i>Canvia ATS</a>
-<div class="d-flex gap-2"><a th:href="@{/reclutador/escaner}" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Volver al escáner</a>
-<button class="btn btn-light btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir informe</button>
-<form th:action="@{/logout}" method="post"><button class="btn btn-outline-light btn-sm">Cerrar sesión</button></form></div></div></nav>
-<main class="container py-4 py-lg-5">
-<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4"><div>
-<div class="eyebrow mb-2">CANVIA ATS · EVALUACIÓN AUTOMATIZADA</div><h1 class="h3 fw-bold mb-1">Informe de preselección</h1>
-<p class="text-muted mb-0">Resumen de coincidencias entre el currículum y los criterios de la vacante.</p></div>
-<div class="text-muted small"><i class="bi bi-calendar3 me-1"></i><span th:text="${#temporals.format(evaluacion.fechaEvaluacion,'dd/MM/yyyy HH:mm')}">28/11/2026</span></div></div>
-<section class="report-card p-4 p-lg-5 mb-4"><div class="row align-items-center g-4"><div class="col-lg-8">
-<div class="eyebrow mb-2">CANDIDATO EVALUADO</div>
-<h2 class="h3 fw-bold mb-1" th:text="${evaluacion.postulacion.candidato.nombres + ' ' + evaluacion.postulacion.candidato.apellidos}">Candidato</h2>
-<div class="text-muted mb-3" th:text="${evaluacion.postulacion.candidato.correo}">correo@example.com</div>
-<div class="d-flex flex-wrap gap-2 mb-3">
-<span class="badge rounded-pill bg-light text-dark border px-3 py-2"><i class="bi bi-briefcase me-1"></i><span th:text="${evaluacion.postulacion.vacante.titulo}">Vacante</span></span>
-<span class="badge rounded-pill bg-light text-dark border px-3 py-2"><i class="bi bi-hash me-1"></i>Postulación <span th:text="${evaluacion.postulacion.idPostulacion}">1</span></span></div>
-<span class="badge rounded-pill px-3 py-2" th:classappend="${evaluacion.resultado == 'PRESELECCIONADO'} ? ' bg-success' : ' bg-danger'" th:text="${evaluacion.resultado}">PRESELECCIONADO</span>
-</div><div class="col-lg-4 text-lg-end"><div class="metric">
-<div class="metric-label">Puntaje de coincidencia</div><div class="d-flex align-items-baseline justify-content-lg-end gap-1 my-2">
-<span class="score-value" th:text="${#numbers.formatDecimal(evaluacion.puntajeTotal,1,0)}">100</span><span class="text-muted fw-bold">/100</span></div>
-<div class="score-track"><span th:style="'width:' + ${evaluacion.puntajeTotal} + '%'"></span></div>
-<div class="small text-muted mt-2">Umbral de preselección: 50%</div></div></div></div></section>
-<div class="row g-3 mb-4">
-<div class="col-md-4"><div class="metric bg-white"><div class="metric-label">Criterios evaluados</div><div class="metric-value" th:text="${#lists.size(detalles)}">5</div><div class="small text-muted">Configurados en la vacante</div></div></div>
-<div class="col-md-4"><div class="metric bg-white"><div class="metric-label">Coincidencias encontradas</div><div class="metric-value text-success" th:text="${#lists.size(detalles.?[cumple])}">5</div><div class="small text-muted">Criterios detectados en el PDF</div></div></div>
-<div class="col-md-4"><div class="metric bg-white"><div class="metric-label">Criterios no encontrados</div><div class="metric-value text-secondary" th:text="${#lists.size(detalles.?[!cumple])}">0</div><div class="small text-muted">Requieren revisión del reclutador</div></div></div></div>
-<section class="report-card p-4 mb-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-<div><h3 class="h5 fw-bold mb-1">Detalle por criterio</h3><p class="small text-muted mb-0">Cada criterio aporta el peso configurado en la vacante.</p></div>
-<span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">Análisis textual del CV</span></div>
-<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Criterio</th><th>Coincidencia</th><th style="min-width:150px">Aporte al puntaje</th><th class="text-end">Puntos</th></tr></thead><tbody>
-<tr th:each="d : ${detalles}"><td class="fw-semibold" th:text="${d.criterio.nombre}">Java</td>
-<td><span class="badge rounded-pill" th:classappend="${d.cumple} ? ' bg-success-subtle text-success' : ' bg-secondary-subtle text-secondary'" th:text="${d.cumple} ? 'Encontrado' : 'No encontrado'">Encontrado</span></td>
-<td><div class="criterion-bar"><span th:style="'width:' + ${d.puntaje} + '%'"></span></div></td>
-<td class="text-end fw-bold" th:text="${#numbers.formatDecimal(d.puntaje,1,0)} + ' pts'">20 pts</td></tr>
-</tbody></table></div></section>
-<div th:if="${#strings.contains(evaluacion.observaciones, 'IDENTIDAD_NO_VERIFICADA')}" class="alert alert-warning border-0 rounded-4 p-4 mb-4">
-<div class="d-flex gap-3"><i class="bi bi-exclamation-triangle-fill fs-4"></i><div><div class="fw-bold mb-1">Identidad del documento pendiente de verificación</div>
-<p class="mb-0 small">No se encontró en el CV el primer nombre y apellido registrados para este candidato. El puntaje ATS no se reduce por esta comprobación; verifica manualmente que el documento corresponda a la persona postulante antes de continuar.</p></div></div></div>
-<div th:if="${#strings.contains(evaluacion.observaciones, 'IDENTIDAD_COINCIDE')}" class="alert alert-success border-0 rounded-4 p-3 mb-4">
-<i class="bi bi-person-check-fill me-2"></i><strong>Identidad coincidente:</strong> el CV contiene el primer nombre y apellido registrados del candidato.</div>
-<div class="alert alert-info border-0 rounded-4 small mb-0"><i class="bi bi-info-circle-fill me-2"></i>
-<strong>Alcance del ATS:</strong> el porcentaje representa coincidencia textual con los criterios configurados; no valida por sí solo la autenticidad del documento, la experiencia laboral ni la competencia técnica. La decisión final requiere revisión humana.</div>
-</main></body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Informe ATS | Canvia ATS</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <style>
+      :root {
+        --navy: #17243a;
+        --blue: #2563eb;
+        --muted: #64748b;
+        --line: #e7edf5;
+      }
+      body {
+        background: #f4f7fb;
+        color: #172033;
+        font-family: "Segoe UI", system-ui, sans-serif;
+      }
+      .topbar {
+        background: var(--navy);
+      }
+      .report-card {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      }
+      .eyebrow {
+        color: var(--blue);
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+      .score-value {
+        font-size: 3.4rem;
+        line-height: 1;
+        font-weight: 850;
+        letter-spacing: -0.05em;
+        color: #1769aa;
+      }
+      .score-track {
+        height: 10px;
+        background: #e9eff7;
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .score-track > span {
+        display: block;
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #2563eb, #16a34a);
+      }
+      .metric {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 1rem;
+        height: 100%;
+      }
+      .metric-label {
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .metric-value {
+        font-size: 1.45rem;
+        font-weight: 800;
+        margin-top: 0.25rem;
+      }
+      .table thead th {
+        color: #64748b;
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-bottom-color: var(--line);
+      }
+      .table td {
+        padding-top: 0.9rem;
+        padding-bottom: 0.9rem;
+        border-color: #edf1f6;
+      }
+      .criterion-bar {
+        height: 6px;
+        width: 100%;
+        background: #edf1f6;
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .criterion-bar span {
+        display: block;
+        height: 100%;
+        background: #2563eb;
+        border-radius: 99px;
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        body {
+          background: #fff;
+        }
+        .report-card {
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-dark topbar no-print">
+      <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/reclutador/dashboard}"
+          ><i class="bi bi-briefcase-fill me-2"></i>Canvia ATS</a
+        >
+        <div class="d-flex gap-2">
+          <a
+            th:href="@{/reclutador/escaner}"
+            class="btn btn-outline-light btn-sm"
+            ><i class="bi bi-arrow-left me-1"></i>Volver al escáner</a
+          >
+          <button class="btn btn-light btn-sm" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>Imprimir informe
+          </button>
+          <form th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+          </form>
+        </div>
+      </div>
+    </nav>
+    <main class="container py-4 py-lg-5">
+<div th:if="${exito}" class="alert alert-success border-0 rounded-4 no-print" th:text="${exito}"></div>
+<div th:if="${error}" class="alert alert-danger border-0 rounded-4 no-print" th:text="${error}"></div>
+      <div
+        class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4"
+      >
+        <div>
+          <div class="eyebrow mb-2">CANVIA ATS · EVALUACIÓN AUTOMATIZADA</div>
+          <h1 class="h3 fw-bold mb-1">Informe de preselección</h1>
+          <p class="text-muted mb-0">
+            Resumen de coincidencias entre el currículum y los criterios de la
+            vacante.
+          </p>
+        </div>
+        <div class="text-muted small">
+          <i class="bi bi-calendar3 me-1"></i
+          ><span
+            th:text="${#temporals.format(evaluacion.fechaEvaluacion,'dd/MM/yyyy HH:mm')}"
+            >28/11/2026</span
+          >
+        </div>
+      </div>
+      <section class="report-card p-4 p-lg-5 mb-4">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <div class="eyebrow mb-2">CANDIDATO EVALUADO</div>
+            <h2
+              class="h3 fw-bold mb-1"
+              th:text="${evaluacion.postulacion.candidato.nombres + ' ' + evaluacion.postulacion.candidato.apellidos}"
+            >
+              Candidato
+            </h2>
+            <div
+              class="text-muted mb-3"
+              th:text="${evaluacion.postulacion.candidato.correo}"
+            >
+              correo@example.com
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span
+                class="badge rounded-pill bg-light text-dark border px-3 py-2"
+                ><i class="bi bi-briefcase me-1"></i
+                ><span th:text="${evaluacion.postulacion.vacante.titulo}"
+                  >Vacante</span
+                ></span
+              >
+              <span
+                class="badge rounded-pill bg-light text-dark border px-3 py-2"
+                ><i class="bi bi-hash me-1"></i>Postulación
+                <span th:text="${evaluacion.postulacion.idPostulacion}"
+                  >1</span
+                ></span
+              >
+            </div>
+            <span
+              class="badge rounded-pill px-3 py-2"
+              th:classappend="${evaluacion.resultado == 'PRESELECCIONADO' ? ' bg-success' : (evaluacion.resultado == 'VERIFICACION_MANUAL' ? ' bg-warning text-dark' : ' bg-danger')}"
+              th:text="${evaluacion.resultado == 'VERIFICACION_MANUAL' ? 'VERIFICACION ANUAL' : evaluacion.resultado}"
+              >PRESELECCIONADO</span
+            >
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            <div class="metric">
+              <div class="metric-label">Puntaje de coincidencia</div>
+              <div
+                class="d-flex align-items-baseline justify-content-lg-end gap-1 my-2"
+              >
+                <span
+                  class="score-value"
+                  th:text="${#numbers.formatDecimal(evaluacion.puntajeTotal,1,0)}"
+                  >100</span
+                ><span class="text-muted fw-bold">/100</span>
+              </div>
+              <div class="score-track">
+                <span
+                  th:style="'width:' + ${evaluacion.puntajeTotal} + '%'"
+                ></span>
+              </div>
+              <div class="small text-muted mt-2">
+                Umbral de preselección: 50%
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="metric bg-white">
+            <div class="metric-label">Criterios evaluados</div>
+            <div class="metric-value" th:text="${#lists.size(detalles)}">5</div>
+            <div class="small text-muted">Configurados en la vacante</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="metric bg-white">
+            <div class="metric-label">Coincidencias encontradas</div>
+            <div
+              class="metric-value text-success"
+              th:text="${#lists.size(detalles.?[cumple])}"
+            >
+              5
+            </div>
+            <div class="small text-muted">Criterios detectados en el PDF</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="metric bg-white">
+            <div class="metric-label">Criterios no encontrados</div>
+            <div
+              class="metric-value text-secondary"
+              th:text="${#lists.size(detalles.?[!cumple])}"
+            >
+              0
+            </div>
+            <div class="small text-muted">
+              Requieren revisión del reclutador
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="report-card p-4 mb-4">
+        <div
+          class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"
+        >
+          <div>
+            <h3 class="h5 fw-bold mb-1">Detalle por criterio</h3>
+            <p class="small text-muted mb-0">
+              Cada criterio aporta el peso configurado en la vacante.
+            </p>
+          </div>
+          <span
+            class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2"
+            >Análisis textual del CV</span
+          >
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Criterio</th>
+                <th>Coincidencia</th>
+                <th style="min-width: 150px">Aporte al puntaje</th>
+                <th class="text-end">Puntos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${detalles}">
+                <td class="fw-semibold" th:text="${d.criterio.nombre}">Java</td>
+                <td>
+                  <span
+                    class="badge rounded-pill"
+                    th:classappend="${d.cumple} ? ' bg-success-subtle text-success' : ' bg-secondary-subtle text-secondary'"
+                    th:text="${d.cumple} ? 'Encontrado' : 'No encontrado'"
+                    >Encontrado</span
+                  >
+                </td>
+                <td>
+                  <div class="criterion-bar">
+                    <span th:style="'width:' + ${d.puntaje} + '%'"></span>
+                  </div>
+                </td>
+                <td
+                  class="text-end fw-bold"
+                  th:text="${#numbers.formatDecimal(d.puntaje,1,0)} + ' pts'"
+                >
+                  20 pts
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <div
+        th:if="${#strings.contains(evaluacion.observaciones, 'IDENTIDAD_NO_VERIFICADA')}"
+        class="alert alert-warning border-0 rounded-4 p-4 mb-4"
+      >
+        <div class="d-flex gap-3">
+          <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+          <div>
+            <div class="fw-bold mb-1">
+              Identidad del documento pendiente de verificación
+            </div>
+            <p class="mb-0 small">
+              No se encontró en el CV el primer nombre y apellido registrados
+              para este candidato. El puntaje ATS no se reduce por esta
+              comprobación; verifica manualmente que el documento corresponda a
+              la persona postulante antes de continuar.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div
+        th:if="${#strings.contains(evaluacion.observaciones, 'IDENTIDAD_COINCIDE')}"
+        class="alert alert-success border-0 rounded-4 p-3 mb-4"
+      >
+        <i class="bi bi-person-check-fill me-2"></i
+        ><strong>Identidad coincidente:</strong> el CV contiene el primer nombre
+        y apellido registrados del candidato.
+      </div>
+      <section th:if="${evaluacion.resultado == 'VERIFICACION_MANUAL'}" class="report-card p-4 mb-4 no-print">
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <div>
+        <h3 class="h5 fw-bold mb-1"><i class="bi bi-person-check me-2 text-primary"></i>Decisión del reclutador</h3>
+        <p class="text-muted small mb-2">
+            Revisa el CV original y confirma si corresponde al candidato. Si todavía tienes dudas,
+            no selecciones ninguna opción: la postulación permanecerá¡ pendiente.
+        </p>
+        <a th:href="@{/reclutador/cv/{id}(id=${evaluacion.postulacion.curriculum.idCurriculum})}"
+           target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Abrir CV original
+        </a>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <form th:action="@{/reclutador/escaner/{id}/decision-manual(id=${evaluacion.postulacion.idPostulacion})}"
+              method="post" class="m-0"
+              onsubmit="return confirm('Â¿Confirmas que revisaste el CV y deseas preseleccionar al candidato?');">
+            <input type="hidden" name="decision" value="PRESELECCIONAR">
+            <button type="submit" class="btn btn-success fw-semibold">
+                <i class="bi bi-check-circle me-1"></i> Preseleccionar
+            </button>
+        </form>
+        <form th:action="@{/reclutador/escaner/{id}/decision-manual(id=${evaluacion.postulacion.idPostulacion})}"
+              method="post" class="m-0"
+              onsubmit="return confirm('Â¿Estas seguro de descartar esta postulacion?');">
+            <input type="hidden" name="decision" value="DESCARTAR">
+            <button type="submit" class="btn btn-outline-danger fw-semibold">
+                <i class="bi bi-x-circle me-1"></i> Descartar
+            </button>
+        </form>
+    </div>
+</div>
+</section>
+<div class="alert alert-info border-0 rounded-4 small mb-0">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <strong>Alcance del ATS:</strong> el porcentaje representa coincidencia
+        textual con los criterios configurados; no valida por sí solo la
+        autenticidad del documento, la experiencia laboral ni la competencia
+        técnica. La decisión final requiere revisión humana.
+      </div>
+    </main>
+  </body>
+</html>
