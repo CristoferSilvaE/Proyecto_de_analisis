@@ -7,7 +7,12 @@ server:
 
 spring:
   flyway:
-    enabled: false   # V1/V2/V3 son migraciones MySQL; en prod PG usa ddl-auto:update
+    enabled: true
+    locations: classpath:db/postgresql
+    baseline-on-migrate: true
+    baseline-version: 1
+    validate-on-migrate: true
+    clean-disabled: true
   datasource:
     # Formato: jdbc:postgresql://<host>/<base>?sslmode=require
     url: ${DATABASE_URL}
@@ -22,7 +27,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false
 
   mail:
