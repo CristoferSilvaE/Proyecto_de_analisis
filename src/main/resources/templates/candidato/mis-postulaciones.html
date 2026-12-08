@@ -390,6 +390,14 @@
         <div th:if="${param.exito}" class="alert alert-success alert-dismissible fade show"><span>¡Tu postulación fue
                 registrada correctamente!</span><button type="button" class="btn-close"
                 data-bs-dismiss="alert"></button></div>
+        <div th:if="${exito}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${exito}">Operación completada.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}">No se pudo completar la operación.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
         <div class="mb-4">
             <span class="text-primary small fw-bold"><i class="bi bi-stars me-1"></i> PORTAL DEL TALENTO CANVIA</span>
             <h2 class="fw-bold text-dark mb-1">Mis Postulaciones</h2>
@@ -509,10 +517,16 @@
                         </div>
                     </div>
                 </div>
-                <div class="d-flex gap-2">
-                    <a class="btn btn-outline-secondary btn-sm fw-bold"
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary btn-sm fw-bold" target="_blank" rel="noopener"
                         th:href="@{/candidato/cv/{id}(id=${postulacion.curriculum.idCurriculum})}"><i
-                            class="bi bi-download me-1"></i>Descargar CV</a>
+                            class="bi bi-file-earmark-pdf me-1"></i>Ver CV</a>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-bold"
+                        th:if="${postulacion.estado.nombre == 'RECIBIDA' and !idsPostulacionesConEvaluacion.contains(postulacion.idPostulacion)}"
+                        data-bs-toggle="modal"
+                        th:data-bs-target="'#modalActualizarCv' + ${postulacion.idPostulacion}">
+                        <i class="bi bi-arrow-repeat me-1"></i>Actualizar CV
+                    </button>
                     <button type="button" class="btn btn-primary btn-sm fw-bold" data-bs-toggle="collapse"
                         th:data-bs-target="'#detallePostulacion' + ${postulacion.idPostulacion}">Ver Detalles</button>
                 </div>
@@ -591,6 +605,40 @@
                 class="mt-3 p-3 bg-danger-subtle rounded text-danger small">
                 <i class="bi bi-info-circle-fill me-2"></i> Agradecemos tu tiempo en este proceso. Tu perfil ha sido
                 archivado favorablemente en nuestro Talent Pool para futuras aperturas técnicas afines.
+            </div>
+        </div>
+
+        <!-- Modal: nuevo CV solo para postulaciones aun no evaluadas. -->
+        <div th:each="postulacion : ${postulaciones}"
+             th:if="${postulacion.estado.nombre == 'RECIBIDA' and !idsPostulacionesConEvaluacion.contains(postulacion.idPostulacion)}"
+             class="modal fade" th:id="'modalActualizarCv' + ${postulacion.idPostulacion}"
+             tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 rounded-4 shadow">
+                    <form th:action="@{/candidato/postulaciones/{id}/actualizar-cv(id=${postulacion.idPostulacion})}"
+                          method="post" enctype="multipart/form-data">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-arrow-up me-2 text-primary"></i>Actualizar CV</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="text-muted small mb-3">Selecciona un nuevo CV para
+                                <strong th:text="${postulacion.vacante.titulo}">la vacante</strong>.
+                                Solo puedes reemplazarlo antes de la evaluación ATS.</p>
+                            <label class="form-label fw-semibold" th:for="'archivoCv' + ${postulacion.idPostulacion}">Archivo PDF</label>
+                            <input class="form-control" type="file" name="archivoCv"
+                                   th:id="'archivoCv' + ${postulacion.idPostulacion}"
+                                   accept=".pdf,application/pdf" required>
+                            <div class="form-text">Máximo 5 MB. El nuevo archivo sustituye al CV de esta postulación.</div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-semibold">
+                                <i class="bi bi-check-circle me-1"></i>Guardar nuevo CV
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
 

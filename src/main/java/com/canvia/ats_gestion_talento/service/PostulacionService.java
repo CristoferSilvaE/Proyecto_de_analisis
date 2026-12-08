@@ -2,6 +2,7 @@ package com.canvia.ats_gestion_talento.service;
 
 import com.canvia.ats_gestion_talento.dao.CurriculumVitaeDAO;
 import com.canvia.ats_gestion_talento.dao.EstadoPostulacionDAO;
+import com.canvia.ats_gestion_talento.dao.EvaluacionPreseleccionDAO;
 import com.canvia.ats_gestion_talento.dao.PostulacionDAO;
 import com.canvia.ats_gestion_talento.dao.UsuarioDAO;
 import com.canvia.ats_gestion_talento.dao.VacanteDAO;
@@ -38,6 +39,7 @@ public class PostulacionService {
     private final VacanteDAO vacanteDAO;
     private final EstadoPostulacionDAO estadoDAO;
     private final CurriculumVitaeDAO curriculumDAO;
+    private final EvaluacionPreseleccionDAO evaluacionDAO;
     private final NotificacionService notificacionService;
 
     public List<Postulacion> listarPorCandidato(String correoCandidato) {
@@ -63,6 +65,40 @@ public class PostulacionService {
     public Set<Integer> idsVacantesPostuladas(String correoCandidato) {
         return listarPorCandidato(correoCandidato).stream()
             .map(p -> p.getVacante().getIdVacante()).collect(java.util.stream.Collectors.toSet());
+    }
+
+    public Set<Integer> idsPostulacionesConEvaluacion(String correoCandidato) {
+        Usuario candidato = buscarCandidato(correoCandidato);
+        return new HashSet<>(
+            evaluacionDAO.findPostulacionIdsEvaluadasByCandidato(candidato.getIdUsuario()));
+    }
+
+    /**
+     * Reemplaza el CV asociado a una postulación solo si sigue RECIBIDA
+     * y no existe ninguna evaluación ATS (incluida la verificación manual).
+     * Crea un registro nuevo para no modificar documentos compartidos.
+     */
+    @Transactional(rollbackFor = IOException.class)
+    public void actualizarCvPostulacion(
+            Integer idPostulacion, MultipartFile archivoCv, String correoCandidato) throws IOException {
+        Usuario candidato = buscarCandidato(correoCandidato);
+        Postulacion postulacion = postulacionDAO.findById(idPostulacion)
+            .orElseThrow(() -> new IllegalArgumentException("La postulación no existe."));
+
+        if (!postulacion.getCandidato().getIdUsuario().equals(candidato.getIdUsuario())) {
+            throw new IllegalArgumentException("No tienes permiso para modificar esta postulación.");
+        }
+        if (!"RECIBIDA".equalsIgnoreCase(postulacion.getEstado().getNombre())
+                || evaluacionDAO.findByPostulacionIdPostulacion(idPostulacion).isPresent()) {
+            throw new IllegalStateException(
+                "No puedes cambiar el CV porque la postulación ya fue evaluada o avanzó de etapa.");
+        }
+
+        CurriculumVitae cvActualizado = guardarArchivo(archivoCv, candidato);
+        postulacion.setCurriculum(cvActualizado);
+        postulacionDAO.save(postulacion);
+        log.info("CV actualizado para la postulación {} por el candidato {}",
+            idPostulacion, candidato.getIdUsuario());
     }
 
     public long contarTodas() {

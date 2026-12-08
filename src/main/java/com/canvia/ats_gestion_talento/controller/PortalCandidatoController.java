@@ -72,6 +72,8 @@ public class PortalCandidatoController {
     @GetMapping("/mis-postulaciones")
     public String verMisPostulaciones(Model model, Principal principal) {
         model.addAttribute("postulaciones", postulacionService.listarPorCandidato(principal.getName()));
+        model.addAttribute("idsPostulacionesConEvaluacion",
+            postulacionService.idsPostulacionesConEvaluacion(principal.getName()));
         model.addAttribute("entrevistas", usuarioService.buscarPorCorreo(principal.getName())
             .map(u -> entrevistaService.listarPorCandidato(u.getIdUsuario())).orElseGet(java.util.List::of));
         return "candidato/mis-postulaciones";
@@ -116,6 +118,26 @@ public class PortalCandidatoController {
             redirect.addFlashAttribute("error", "No se pudo registrar el CV. Verifica que sea PDF y no supere 5 MB.");
         }
         return "redirect:/candidato/vacantes";
+    }
+
+    @PostMapping("/postulaciones/{idPostulacion}/actualizar-cv")
+    public String actualizarCvDePostulacion(
+            @PathVariable Integer idPostulacion,
+            @RequestParam("archivoCv") MultipartFile archivoCv,
+            Principal principal, RedirectAttributes redirect) {
+        try {
+            postulacionService.actualizarCvPostulacion(idPostulacion, archivoCv, principal.getName());
+            redirect.addFlashAttribute("exito", "Tu CV se actualizó correctamente.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        } catch (IOException e) {
+            log.error("Error al actualizar CV de la postulación {}", idPostulacion, e);
+            redirect.addFlashAttribute("error", "No se pudo guardar el archivo. Inténtalo de nuevo.");
+        } catch (Exception e) {
+            log.error("Error inesperado al actualizar CV de la postulación {}", idPostulacion, e);
+            redirect.addFlashAttribute("error", "No se pudo actualizar el CV. Inténtalo de nuevo.");
+        }
+        return "redirect:/candidato/mis-postulaciones";
     }
 
     @GetMapping("/cv/{id}")

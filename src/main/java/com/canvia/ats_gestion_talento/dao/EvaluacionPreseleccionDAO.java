@@ -29,6 +29,15 @@ public class EvaluacionPreseleccionDAO extends BaseDAO<EvaluacionPreseleccion> {
             .findFirst();
     }
 
+    public List<Integer> findPostulacionIdsEvaluadasByCandidato(Integer idCandidato) {
+        return entityManager.createQuery(
+            "SELECT e.postulacion.idPostulacion FROM EvaluacionPreseleccion e " +
+            "WHERE e.postulacion.candidato.idUsuario = :id",
+            Integer.class)
+            .setParameter("id", idCandidato)
+            .getResultList();
+    }
+
     public List<Integer> findPostulacionIdsEvaluadasByReclutadorCorreo(String correoReclutador) {
         return entityManager.createQuery(
             "SELECT e.postulacion.idPostulacion FROM EvaluacionPreseleccion e " +

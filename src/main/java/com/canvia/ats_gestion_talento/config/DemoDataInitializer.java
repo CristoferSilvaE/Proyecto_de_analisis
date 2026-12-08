@@ -8,10 +8,6 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
@@ -49,7 +45,9 @@ public class DemoDataInitializer implements CommandLineRunner {
         obtenerOCrearUsuario("Luis", "Cloud", "dev.cloud@test.com", "Candidato123!", "CANDIDATO");
 
         List<Usuario> candidatos = entityManager.createQuery(
-                "SELECT u FROM Usuario u WHERE u.rol = 'CANDIDATO' AND u.estado = 'ACTIVO' ORDER BY u.idUsuario",
+                "SELECT u FROM Usuario u WHERE u.rol = 'CANDIDATO' AND u.estado = 'ACTIVO' " +
+                "AND LOWER(u.correo) IN ('candidato@test.com', 'qa.java@test.com', 'dev.cloud@test.com') " +
+                "ORDER BY u.idUsuario",
                 Usuario.class).setMaxResults(3).getResultList();
         for (Usuario candidato : candidatos) asegurarPerfil(candidato);
 
@@ -118,7 +116,7 @@ public class DemoDataInitializer implements CommandLineRunner {
                 CurriculumVitae cv = new CurriculumVitae();
                 cv.setCandidato(candidato);
                 cv.setNombreArchivo("CV_" + candidato.getNombres() + "_" + vacante.getIdVacante() + ".pdf");
-                cv.setArchivoUrl(generarPdf(textoCv).toString());
+                cv.setArchivoUrl(generarPdf(textoCv, vacante.getTitulo()).toString());
                 entityManager.persist(cv);
                 entityManager.flush();
 
@@ -131,9 +129,59 @@ public class DemoDataInitializer implements CommandLineRunner {
                 total++;
             }
         }
+        recuperarCvsDemoFaltantes(reclutador);
         System.out.println("DemoDataInitializer: datos de prueba verificados. Postulaciones del reclutador: " + total);
     }
 
+    /**
+     * Regenera únicamente los PDF generados por el seed que ya no están en
+     * uploads/cvs del proyecto actual. No modifica los CV cargados por usuarios.
+     * También corrige rutas antiguas de otras copias del proyecto y de Docker.
+     */
+    private void recuperarCvsDemoFaltantes(Usuario reclutador) {
+        Path carpetaActual = Path.of("uploads", "cvs").toAbsolutePath().normalize();
+        List<Postulacion> postulaciones = entityManager.createQuery(
+                "SELECT p FROM Postulacion p JOIN FETCH p.curriculum "
+                        + "JOIN FETCH p.candidato JOIN FETCH p.vacante v "
+                        + "WHERE v.reclutador.idUsuario = :id",
+                Postulacion.class)
+                .setParameter("id", reclutador.getIdUsuario())
+                .getResultList();
+
+        int reparados = 0;
+        for (Postulacion postulacion : postulaciones) {
+            CurriculumVitae cv = postulacion.getCurriculum();
+            String rutaGuardada = cv.getArchivoUrl();
+            if (rutaGuardada == null || rutaGuardada.isBlank()) continue;
+
+            String rutaNormalizada = rutaGuardada.replace('\\', '/');
+            String nombreFisico = rutaNormalizada.substring(rutaNormalizada.lastIndexOf('/') + 1);
+            // Únicamente el generador de demo usa nombres físicos "demo-<uuid>.pdf".
+            if (!nombreFisico.startsWith("demo-") || !nombreFisico.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
+                continue;
+            }
+
+            boolean disponibleEnProyectoActual = false;
+            try {
+                Path ruta = Path.of(rutaGuardada).toAbsolutePath().normalize();
+                disponibleEnProyectoActual = ruta.startsWith(carpetaActual)
+                        && Files.isRegularFile(ruta) && Files.size(ruta) > 0;
+            } catch (IOException | RuntimeException ex) {
+                // Ruta de otra máquina/sistema o archivo no accesible: generar demo de nuevo.
+            }
+            if (disponibleEnProyectoActual && nombreFisico.startsWith("demo-v2-")) continue;
+
+            Usuario candidato = postulacion.getCandidato();
+            String textoCv = candidato.getNombres() + " " + candidato.getApellidos()
+                    + "\nPerfil profesional de demostración para pruebas ATS."
+                    + "\nExperiencia y conocimientos: " + criteriosDe(postulacion.getVacante()) + ".";
+            cv.setArchivoUrl(generarPdf(textoCv, postulacion.getVacante().getTitulo()).toString());
+            reparados++;
+        }
+        if (reparados > 0) {
+            System.out.println("DemoDataInitializer: CV de demostración actualizados: " + reparados);
+        }
+    }
 
     /**
      * Garantiza el estado base requerido por las postulaciones de demostración.
@@ -209,29 +257,7 @@ public class DemoDataInitializer implements CommandLineRunner {
                 .reduce((a, b) -> a + ", " + b).orElse("Java, SQL, REST API");
     }
 
-    private Path generarPdf(String texto) {
-        try {
-            Path carpeta = Path.of("uploads", "cvs").toAbsolutePath().normalize();
-            Files.createDirectories(carpeta);
-            Path archivo = carpeta.resolve("demo-" + UUID.randomUUID() + ".pdf");
-            try (PDDocument documento = new PDDocument()) {
-                PDPage pagina = new PDPage();
-                documento.addPage(pagina);
-                try (PDPageContentStream stream = new PDPageContentStream(documento, pagina)) {
-                    stream.beginText();
-                    stream.setFont(PDType1Font.HELVETICA, 12);
-                    stream.newLineAtOffset(55, 740);
-                    for (String linea : texto.replaceAll("[^\\x20-\\x7E\\n]", " ").split("\\n")) {
-                        stream.showText(linea.length() > 100 ? linea.substring(0, 100) : linea);
-                        stream.newLineAtOffset(0, -22);
-                    }
-                    stream.endText();
-                }
-                documento.save(archivo.toFile());
-            }
-            return archivo;
-        } catch (IOException e) {
-            throw new IllegalStateException("No se pudo generar el CV de demostración.", e);
-        }
+    private Path generarPdf(String texto, String tituloVacante) {
+        return DemoCvPdfGenerator.generar(texto, tituloVacante);
     }
 }
