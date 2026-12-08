@@ -111,6 +111,17 @@
       border-radius: 99px;
     }
 
+    .decision-modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      flex-shrink: 0;
+    }
+
     @media print {
       .no-print {
         display: none !important;
@@ -311,24 +322,67 @@
           </a>
         </div>
         <div class="d-flex flex-wrap gap-2">
-          <form th:action="@{/reclutador/escaner/{id}/decision-manual(id=${evaluacion.postulacion.idPostulacion})}"
-            method="post" class="m-0"
-            onsubmit="return confirm('¿Confirmas que revisaste el CV y deseas preseleccionar al candidato?');">
-            <input type="hidden" name="decision" value="PRESELECCIONAR">
-            <button type="submit" class="btn btn-success fw-semibold">
-              <i class="bi bi-check-circle me-1"></i> Preseleccionar
-            </button>
-          </form>
-          <form th:action="@{/reclutador/escaner/{id}/decision-manual(id=${evaluacion.postulacion.idPostulacion})}"
-            method="post" class="m-0" onsubmit="return confirm('¿Estás seguro de descartar esta postulación?');">
-            <input type="hidden" name="decision" value="DESCARTAR">
-            <button type="submit" class="btn btn-outline-danger fw-semibold">
-              <i class="bi bi-x-circle me-1"></i> Descartar
-            </button>
-          </form>
+          <button type="button" class="btn btn-success fw-semibold"
+            data-bs-toggle="modal" data-bs-target="#decisionManualModal" data-decision="PRESELECCIONAR">
+            <i class="bi bi-check-circle me-1"></i> Preseleccionar
+          </button>
+          <button type="button" class="btn btn-outline-danger fw-semibold"
+            data-bs-toggle="modal" data-bs-target="#decisionManualModal" data-decision="DESCARTAR">
+            <i class="bi bi-x-circle me-1"></i> Descartar
+          </button>
         </div>
       </div>
     </section>
+    <!-- Confirmación de decisión manual: no usar confirm() del navegador. -->
+    <div th:if="${evaluacion.resultado == 'VERIFICACION_MANUAL'}"
+      class="modal fade no-print" id="decisionManualModal" tabindex="-1"
+      aria-labelledby="decisionManualTitulo" aria-describedby="decisionManualDescripcion" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+          <div class="modal-header border-0 pb-0 pt-4 px-4">
+            <div class="d-flex align-items-center gap-3">
+              <span id="decisionManualIconoFondo" class="decision-modal-icon bg-success-subtle text-success">
+                <i id="decisionManualIcono" class="bi bi-person-check-fill" aria-hidden="true"></i>
+              </span>
+              <div>
+                <div class="eyebrow mb-1">REVISIÓN DEL CURRÍCULUM</div>
+                <h2 class="modal-title fs-5 fw-bold" id="decisionManualTitulo">Confirmar decisión</h2>
+              </div>
+            </div>
+            <button type="button" class="btn-close ms-auto align-self-start" data-bs-dismiss="modal"
+              aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body px-4 pt-3 pb-2">
+            <p class="mb-3" id="decisionManualDescripcion">Confirma la decisión después de revisar el documento.</p>
+            <div class="rounded-3 p-3 border mb-3">
+              <div class="small text-muted mb-1">Candidato</div>
+              <div class="fw-semibold"
+                th:text="${evaluacion.postulacion.candidato.nombres + ' ' + evaluacion.postulacion.candidato.apellidos}">
+                Nombre del candidato
+              </div>
+              <div class="small text-muted mt-2 mb-1">Vacante</div>
+              <div class="fw-semibold" th:text="${evaluacion.postulacion.vacante.titulo}">Vacante</div>
+            </div>
+            <div class="alert alert-warning border-0 rounded-3 small mb-0">
+              <i class="bi bi-envelope-exclamation me-2" aria-hidden="true"></i>
+              Esta decisión cambiará el estado de la postulación y notificará al candidato.
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pt-3 pb-4 gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <form id="decisionManualForm"
+              th:action="@{/reclutador/escaner/{id}/decision-manual(id=${evaluacion.postulacion.idPostulacion})}"
+              method="post" class="m-0">
+              <input type="hidden" name="decision" id="decisionManualValor" value="">
+              <button type="submit" id="decisionManualConfirmar" class="btn btn-success fw-semibold">
+                <i id="decisionManualConfirmarIcono" class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                <span id="decisionManualConfirmarTexto">Confirmar</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="alert alert-info border-0 rounded-4 small mb-0">
       <i class="bi bi-info-circle-fill me-2"></i>
       <strong>Alcance del ATS:</strong> el porcentaje representa coincidencia
@@ -337,6 +391,37 @@
       técnica. La decisión final requiere revisión humana.
     </div>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Solo cambiar el contenido visible; el backend sigue validando la decisión y los permisos.
+    const decisionModal = document.getElementById('decisionManualModal');
+    if (decisionModal) {
+      decisionModal.addEventListener('show.bs.modal', function (event) {
+        const boton = event.relatedTarget;
+        const aprobar = boton?.getAttribute('data-decision') === 'PRESELECCIONAR';
+        document.getElementById('decisionManualValor').value = aprobar ? 'PRESELECCIONAR' : 'DESCARTAR';
+        document.getElementById('decisionManualTitulo').textContent = aprobar
+          ? 'Confirmar preselección' : 'Confirmar descarte';
+        document.getElementById('decisionManualDescripcion').textContent = aprobar
+          ? '¿Confirmas que revisaste el CV y deseas continuar con la preselección de este candidato?'
+          : '¿Confirmas que revisaste el CV y deseas descartar esta postulación?';
+        document.getElementById('decisionManualConfirmarTexto').textContent = aprobar
+          ? 'Sí, preseleccionar' : 'Sí, descartar';
+        const botonConfirmar = document.getElementById('decisionManualConfirmar');
+        botonConfirmar.classList.toggle('btn-success', aprobar);
+        botonConfirmar.classList.toggle('btn-danger', !aprobar);
+        document.getElementById('decisionManualIcono').className = aprobar
+          ? 'bi bi-person-check-fill' : 'bi bi-person-x-fill';
+        document.getElementById('decisionManualConfirmarIcono').className = aprobar
+          ? 'bi bi-check-circle me-1' : 'bi bi-x-circle me-1';
+        const fondo = document.getElementById('decisionManualIconoFondo');
+        fondo.classList.toggle('bg-success-subtle', aprobar);
+        fondo.classList.toggle('text-success', aprobar);
+        fondo.classList.toggle('bg-danger-subtle', !aprobar);
+        fondo.classList.toggle('text-danger', !aprobar);
+      });
+    }
+  </script>
 </body>
 
 </html>
