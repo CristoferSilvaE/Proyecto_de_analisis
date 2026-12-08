@@ -20,6 +20,7 @@ public class EvaluacionPreseleccionDAO extends BaseDAO<EvaluacionPreseleccion> {
         return entityManager.createQuery(
             "SELECT e FROM EvaluacionPreseleccion e " +
             "JOIN FETCH e.postulacion p JOIN FETCH p.candidato JOIN FETCH p.vacante " +
+            "JOIN FETCH p.curriculum " +
             "WHERE p.idPostulacion = :id " +
             "AND LOWER(p.vacante.reclutador.correo) = LOWER(:correo)",
             EvaluacionPreseleccion.class)

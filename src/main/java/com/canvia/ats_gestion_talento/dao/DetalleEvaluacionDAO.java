@@ -14,7 +14,7 @@ public class DetalleEvaluacionDAO extends BaseDAO<DetalleEvaluacion> {
   public List<DetalleEvaluacion> findByEvaluacionIdEvaluacion(Integer idEvaluacion) {
     return entityManager
         .createQuery(
-            "SELECT d FROM DetalleEvaluacion d WHERE d.evaluacion.idEvaluacion = :id",
+            "SELECT d FROM DetalleEvaluacion d JOIN FETCH d.criterio WHERE d.evaluacion.idEvaluacion = :id",
             DetalleEvaluacion.class)
         .setParameter("id", idEvaluacion)
         .getResultList();

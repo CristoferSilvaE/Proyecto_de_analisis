@@ -192,22 +192,12 @@ public class PostulacionService {
             throw new IllegalArgumentException("formatoInvalido");
         }
 
-        Path carpeta = Paths.get("uploads", "cvs").toAbsolutePath().normalize();
-        Files.createDirectories(carpeta);
-        Path rutaArchivo = carpeta.resolve(UUID.randomUUID() + ".pdf").normalize();
-        if (!rutaArchivo.startsWith(carpeta)) throw new IllegalArgumentException("Nombre de archivo no permitido");
-
-        Files.write(rutaArchivo, contenido, StandardOpenOption.CREATE_NEW);
-        try {
-            CurriculumVitae cv = new CurriculumVitae();
-            cv.setCandidato(candidato);
-            cv.setNombreArchivo(nombreOriginal);
-            cv.setArchivoUrl(rutaArchivo.toString());
-            return curriculumDAO.save(cv);
-        } catch (RuntimeException e) {
-            Files.deleteIfExists(rutaArchivo);
-            throw e;
-        }
+        CurriculumVitae cv = new CurriculumVitae();
+        cv.setCandidato(candidato);
+        cv.setNombreArchivo(nombreOriginal);
+        cv.setArchivoUrl("db://" + UUID.randomUUID() + ".pdf");
+        cv.setContenidoPdf(contenido);
+        return curriculumDAO.save(cv);
     }
 
     private Usuario buscarCandidato(String correo) {

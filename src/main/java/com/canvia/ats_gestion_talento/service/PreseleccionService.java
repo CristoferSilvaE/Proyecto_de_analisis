@@ -163,7 +163,10 @@ public class PreseleccionService {
         List<CriterioVacante> criterios = criterioDAO.findByVacanteIdVacante(postulacion.getVacante().getIdVacante());
         if (criterios.isEmpty()) throw new IllegalStateException("La vacante no tiene criterios ATS configurados.");
 
-        String textoCv = pdfService.extraerTextoDePdf(postulacion.getCurriculum().getArchivoUrl());
+        var cv = postulacion.getCurriculum();
+        String textoCv = cv.getContenidoPdf() != null && cv.getContenidoPdf().length > 0
+            ? pdfService.extraerTextoDePdf(cv.getContenidoPdf())
+            : pdfService.extraerTextoDePdf(cv.getArchivoUrl()); // CV antiguos locales
         if (textoCv == null || textoCv.isBlank()) throw new IllegalArgumentException("cvNoLegible");
         String cvNormalizado = normalizarTexto(textoCv);
         boolean identidadVerificada = identidadVerificada(postulacion.getCandidato(), cvNormalizado);

@@ -1,6 +1,8 @@
 package com.canvia.ats_gestion_talento.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
@@ -29,6 +31,11 @@ public class CurriculumVitae {
 
     @Column(name = "archivo_url", nullable = false, length = 500)
     private String archivoUrl;
+
+    // MySQL: LONGBLOB; PostgreSQL: BYTEA. Evitar @Lob (OID en PostgreSQL).
+    @JdbcTypeCode(SqlTypes.LONGVARBINARY)
+    @Column(name = "contenido_pdf")
+    private byte[] contenidoPdf;
 
     @Column(name = "fecha_registro", nullable = false, updatable = false)
     private LocalDateTime fechaRegistro;

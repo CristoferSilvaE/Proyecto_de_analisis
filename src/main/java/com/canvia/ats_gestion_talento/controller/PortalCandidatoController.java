@@ -141,12 +141,18 @@ public class PortalCandidatoController {
     }
 
     @GetMapping("/cv/{id}")
-    public ResponseEntity<InputStreamResource> descargarCv(@PathVariable Integer id, Principal principal) throws IOException {
+    public ResponseEntity<byte[]> descargarCv(@PathVariable Integer id, Principal principal) throws IOException {
         CurriculumVitae cv = postulacionService.obtenerCvParaCandidato(id, principal.getName());
-        Path archivo = Path.of(cv.getArchivoUrl()).toAbsolutePath().normalize();
-        if (!Files.isRegularFile(archivo)) return ResponseEntity.notFound().build();
+        byte[] contenido = cv.getContenidoPdf();
+        if (contenido == null || contenido.length == 0) {
+            // Compatibilidad con los archivos locales previos a esta migracion.
+            Path archivo = Path.of(cv.getArchivoUrl()).toAbsolutePath().normalize();
+            if (!Files.isRegularFile(archivo)) return ResponseEntity.notFound().build();
+            contenido = Files.readAllBytes(archivo);
+        }
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
             .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + cv.getNombreArchivo().replace("\"", "") + "\"")
-            .body(new InputStreamResource(Files.newInputStream(archivo)));
+            .contentLength(contenido.length)
+            .body(contenido);
     }
 }

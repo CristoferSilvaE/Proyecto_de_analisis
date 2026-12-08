@@ -116,7 +116,15 @@ public class DemoDataInitializer implements CommandLineRunner {
                 CurriculumVitae cv = new CurriculumVitae();
                 cv.setCandidato(candidato);
                 cv.setNombreArchivo("CV_" + candidato.getNombres() + "_" + vacante.getIdVacante() + ".pdf");
-                cv.setArchivoUrl(generarPdf(textoCv, vacante.getTitulo()).toString());
+                Path rutaDemo = generarPdf(textoCv, vacante.getTitulo());
+                try {
+                    cv.setContenidoPdf(Files.readAllBytes(rutaDemo));
+                } catch (IOException e) {
+                    throw new IllegalStateException("No se pudo leer el CV demo.", e);
+                } finally {
+                    try { Files.deleteIfExists(rutaDemo); } catch (IOException ignored) { }
+                }
+                cv.setArchivoUrl("db://demo-" + UUID.randomUUID() + ".pdf");
                 entityManager.persist(cv);
                 entityManager.flush();
 
@@ -139,7 +147,6 @@ public class DemoDataInitializer implements CommandLineRunner {
      * También corrige rutas antiguas de otras copias del proyecto y de Docker.
      */
     private void recuperarCvsDemoFaltantes(Usuario reclutador) {
-        Path carpetaActual = Path.of("uploads", "cvs").toAbsolutePath().normalize();
         List<Postulacion> postulaciones = entityManager.createQuery(
                 "SELECT p FROM Postulacion p JOIN FETCH p.curriculum "
                         + "JOIN FETCH p.candidato JOIN FETCH p.vacante v "
@@ -147,42 +154,45 @@ public class DemoDataInitializer implements CommandLineRunner {
                 Postulacion.class)
                 .setParameter("id", reclutador.getIdUsuario())
                 .getResultList();
-
         int reparados = 0;
         for (Postulacion postulacion : postulaciones) {
             CurriculumVitae cv = postulacion.getCurriculum();
             String rutaGuardada = cv.getArchivoUrl();
             if (rutaGuardada == null || rutaGuardada.isBlank()) continue;
+            String normalizada = rutaGuardada.replace('\\', '/');
+            String archivoFisico = normalizada.substring(normalizada.lastIndexOf('/') + 1);
+            if (!archivoFisico.startsWith("demo-") || !archivoFisico.toLowerCase(Locale.ROOT).endsWith(".pdf")) continue;
+            if (cv.getContenidoPdf() != null && cv.getContenidoPdf().length > 0) continue;
 
-            String rutaNormalizada = rutaGuardada.replace('\\', '/');
-            String nombreFisico = rutaNormalizada.substring(rutaNormalizada.lastIndexOf('/') + 1);
-            // Únicamente el generador de demo usa nombres físicos "demo-<uuid>.pdf".
-            if (!nombreFisico.startsWith("demo-") || !nombreFisico.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
-                continue;
+            byte[] contenido = null;
+            if (archivoFisico.startsWith("demo-v2-")) {
+                try {
+                    Path ruta = Path.of(rutaGuardada);
+                    if (Files.isRegularFile(ruta)) contenido = Files.readAllBytes(ruta);
+                } catch (IOException | RuntimeException ignored) { /* Ruta en otra maquina. */ }
             }
-
-            boolean disponibleEnProyectoActual = false;
-            try {
-                Path ruta = Path.of(rutaGuardada).toAbsolutePath().normalize();
-                disponibleEnProyectoActual = ruta.startsWith(carpetaActual)
-                        && Files.isRegularFile(ruta) && Files.size(ruta) > 0;
-            } catch (IOException | RuntimeException ex) {
-                // Ruta de otra máquina/sistema o archivo no accesible: generar demo de nuevo.
+            if (contenido == null || contenido.length == 0) {
+                Usuario candidato = postulacion.getCandidato();
+                String texto = candidato.getNombres() + " " + candidato.getApellidos()
+                        + "\nPerfil profesional de demostración para pruebas ATS."
+                        + "\nExperiencia y conocimientos: " + criteriosDe(postulacion.getVacante()) + ".";
+                Path generado = generarPdf(texto, postulacion.getVacante().getTitulo());
+                try {
+                    contenido = Files.readAllBytes(generado);
+                } catch (IOException e) {
+                    throw new IllegalStateException("No se pudo leer el CV demo generado.", e);
+                } finally {
+                    try { Files.deleteIfExists(generado); } catch (IOException ignored) { }
+                }
             }
-            if (disponibleEnProyectoActual && nombreFisico.startsWith("demo-v2-")) continue;
-
-            Usuario candidato = postulacion.getCandidato();
-            String textoCv = candidato.getNombres() + " " + candidato.getApellidos()
-                    + "\nPerfil profesional de demostración para pruebas ATS."
-                    + "\nExperiencia y conocimientos: " + criteriosDe(postulacion.getVacante()) + ".";
-            cv.setArchivoUrl(generarPdf(textoCv, postulacion.getVacante().getTitulo()).toString());
+            cv.setContenidoPdf(contenido);
+            cv.setArchivoUrl("db://demo-" + UUID.randomUUID() + ".pdf");
             reparados++;
         }
         if (reparados > 0) {
-            System.out.println("DemoDataInitializer: CV de demostración actualizados: " + reparados);
+            System.out.println("DemoDataInitializer: CV de demostración migrados a BD: " + reparados);
         }
     }
-
     /**
      * Garantiza el estado base requerido por las postulaciones de demostración.
      * Es idempotente: no duplica el registro si ya existe.

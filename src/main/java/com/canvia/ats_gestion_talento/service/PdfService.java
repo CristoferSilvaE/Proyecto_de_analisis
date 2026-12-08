@@ -5,6 +5,7 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
 import java.io.File;
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
 @Slf4j
@@ -27,6 +28,11 @@ public class PdfService {
     /**
      * Extrae el texto de un PDF directamente desde un InputStream (útil cuando se sube el archivo desde la web).
      */
+    public String extraerTextoDePdf(byte[] contenidoPdf) {
+        if (contenidoPdf == null || contenidoPdf.length == 0) return "";
+        return extraerTextoDePdf(new ByteArrayInputStream(contenidoPdf));
+    }
+
     public String extraerTextoDePdf(InputStream inputStream) {
         try (PDDocument document = PDDocument.load(inputStream)) {
             PDFTextStripper stripper = new PDFTextStripper();

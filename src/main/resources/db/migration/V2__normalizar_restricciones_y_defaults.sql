@@ -8,7 +8,7 @@ ALTER TABLE criterio_vacante
     ALTER COLUMN obligatorio SET DEFAULT 1;
 
 ALTER TABLE curriculum_vitae
-    ALTER COLUMN fecha_registro SET DEFAULT CURRENT_TIMESTAMP,
+    ALTER COLUMN fecha_registro SET DEFAULT (CURRENT_TIMESTAMP),
     ALTER COLUMN estado SET DEFAULT 'ACTIVO';
 
 ALTER TABLE entrevista
@@ -16,34 +16,34 @@ ALTER TABLE entrevista
     ALTER COLUMN estado SET DEFAULT 'PROGRAMADA';
 
 ALTER TABLE evaluacion_preseleccion
-    ALTER COLUMN fecha_evaluacion SET DEFAULT CURRENT_TIMESTAMP,
+    ALTER COLUMN fecha_evaluacion SET DEFAULT (CURRENT_TIMESTAMP),
     ALTER COLUMN resultado SET DEFAULT 'PENDIENTE';
 
 ALTER TABLE historial_estado_postulacion
-    ALTER COLUMN fecha_cambio SET DEFAULT CURRENT_TIMESTAMP;
+    ALTER COLUMN fecha_cambio SET DEFAULT (CURRENT_TIMESTAMP);
 
 ALTER TABLE notificacion
     ALTER COLUMN canal SET DEFAULT 'SISTEMA',
     ALTER COLUMN estado_envio SET DEFAULT 'PENDIENTE',
-    ALTER COLUMN fecha_envio SET DEFAULT CURRENT_TIMESTAMP;
+    ALTER COLUMN fecha_envio SET DEFAULT (CURRENT_TIMESTAMP);
 
 ALTER TABLE perfil_candidato
     ALTER COLUMN anios_experiencia SET DEFAULT 0;
 
 ALTER TABLE postulacion
-    ALTER COLUMN fecha_postulacion SET DEFAULT CURRENT_TIMESTAMP,
-    ALTER COLUMN fecha_actualizacion SET DEFAULT CURRENT_TIMESTAMP;
+    ALTER COLUMN fecha_postulacion SET DEFAULT (CURRENT_TIMESTAMP),
+    ALTER COLUMN fecha_actualizacion SET DEFAULT (CURRENT_TIMESTAMP);
 
 ALTER TABLE resultado_seleccion
-    ALTER COLUMN fecha_resultado SET DEFAULT CURRENT_TIMESTAMP;
+    ALTER COLUMN fecha_resultado SET DEFAULT (CURRENT_TIMESTAMP);
 
 ALTER TABLE usuario
     ALTER COLUMN estado SET DEFAULT 'ACTIVO',
-    ALTER COLUMN fecha_registro SET DEFAULT CURRENT_TIMESTAMP;
+    ALTER COLUMN fecha_registro SET DEFAULT (CURRENT_TIMESTAMP);
 
 ALTER TABLE vacante
     ALTER COLUMN estado SET DEFAULT 'BORRADOR',
-    ALTER COLUMN fecha_registro SET DEFAULT CURRENT_TIMESTAMP;
+    ALTER COLUMN fecha_registro SET DEFAULT (CURRENT_TIMESTAMP);
 
 -- Reemplaza cada CHECK con un nombre estable. Si no existe, simplemente lo crea.
 SET @ats_ddl = IF(

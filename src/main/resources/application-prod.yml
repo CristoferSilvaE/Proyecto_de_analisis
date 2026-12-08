@@ -6,6 +6,8 @@ server:
   forward-headers-strategy: framework
 
 spring:
+  flyway:
+    enabled: false   # V1/V2/V3 son migraciones MySQL; en prod PG usa ddl-auto:update
   datasource:
     # Formato: jdbc:postgresql://<host>/<base>?sslmode=require
     url: ${DATABASE_URL}
