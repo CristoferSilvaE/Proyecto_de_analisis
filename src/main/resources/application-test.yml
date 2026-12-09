@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:gestion_talento_ti_test;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  mail:
+    host: localhost
+    port: 2525
+    username: "test@canvia.local"
+    password: "test-password"
+
+app:
+  seed-demo-users: false
+  demo-credentials-visible: false
+  demo:
+    candidate-email: candidato@test.com
+    candidate-password: "Candidato123!"
+    recruiter-email: reclutador@test.com
+    recruiter-password: "Reclutador123!"
